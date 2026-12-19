@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
@@ -12,6 +13,7 @@ import {
   Flame,
   Home,
   LogOut,
+  Maximize,
   Play,
   ScrollText,
   Sparkles,
@@ -359,6 +361,13 @@ export default function AppShell() {
                       <Calendar className="w-4 h-4 text-amber-300" />
                       Daily
                     </button>
+                    <Link
+                      href="/play?topic=All+Topics"
+                      className="col-span-2 sm:col-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/12 hover:bg-white/20 text-white transition-colors whitespace-nowrap"
+                    >
+                      <Maximize className="w-4 h-4 text-amber-300" />
+                      Play Full Screen
+                    </Link>
                   </div>
                 </div>
 

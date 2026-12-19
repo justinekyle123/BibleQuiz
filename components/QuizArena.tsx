@@ -19,6 +19,8 @@ import {
   Headphones,
   Loader2,
   LogOut,
+  Maximize,
+  Minimize,
   Pause,
   RotateCcw,
   Scissors,
@@ -68,6 +70,7 @@ import {
   setNarratorVoice,
   speakTextWithBrowser,
   stopNarration,
+  type FetchNarrationResult,
   type NarratorVoiceId,
 } from '@/lib/ttsClient';
 import type { AvatarConfig, BibleQuestion, RoomPlayerDoc } from '@/lib/types';
@@ -167,6 +170,10 @@ interface QuizArenaProps {
   onHostReveal?: () => void;
   onHostNext?: () => void;
   onHostEnd?: () => void;
+  // Focused play page: hide extra controls and show a full screen button.
+  focusMode?: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export default function QuizArena({
@@ -191,6 +198,9 @@ export default function QuizArena({
   onHostReveal,
   onHostNext,
   onHostEnd,
+  focusMode = false,
+  isFullscreen = false,
+  onToggleFullscreen,
 }: QuizArenaProps) {
   const { language } = useLanguage();
   const [localIndex, setLocalIndex] = useState(0);
@@ -287,76 +297,96 @@ export default function QuizArena({
       setNarratorSource(null);
       setNarratorStatus('loading');
 
-      try {
-        if (withNextPhrase) {
-          const phrase = await fetchPhraseNarration('next-question', voice, lang);
-          if (reqId !== narratorReqIdRef.current) return;
-          const phraseState = await playNarrationToEnd(phrase.objectUrl);
-          if (reqId !== narratorReqIdRef.current) return;
-          if (phraseState === 'blocked') {
-            setNarratorStatus('blocked');
-            return;
-          }
+      // Fetch one clip from the built-in voice. Return null when it is
+      // unavailable (for example the daily quota is reached).
+      const loadClip = async (
+        loader: () => Promise<FetchNarrationResult>,
+      ): Promise<FetchNarrationResult | null> => {
+        try {
+          return await loader();
+        } catch {
+          return null;
         }
-        const result = await fetchQuestionNarration(questionId, voice, lang);
-        if (reqId !== narratorReqIdRef.current) return;
+      };
 
-        setNarratorSource(result.source);
-        if (result.source === 'generated') {
-          void refreshClipCounts();
-        }
-
-        setNarratorStatus('playing');
-        const firstPass = await playNarrationToEnd(result.objectUrl);
-        if (reqId !== narratorReqIdRef.current) return;
-        if (firstPass === 'blocked') {
-          setNarratorStatus('blocked');
-          return;
-        }
-
-        // Read the question again, after a rolled repeat phrase.
-        const repeatResult = await fetchRepeatPhraseNarration(
-          voice,
-          lang,
-          rollRepeatPhraseVariant(),
-        );
-        if (reqId !== narratorReqIdRef.current) return;
-        if (repeatResult.source === 'generated') {
-          void refreshClipCounts();
-        }
-        const repeatState = await playNarrationToEnd(repeatResult.objectUrl);
-        if (reqId !== narratorReqIdRef.current) return;
-        if (repeatState === 'blocked') {
-          setNarratorStatus('blocked');
-          return;
-        }
-
-        const secondPass = await playNarrationToEnd(result.objectUrl);
-        if (reqId !== narratorReqIdRef.current) return;
-        setNarratorStatus(secondPass === 'blocked' ? 'blocked' : 'idle');
-      } catch {
-        if (reqId !== narratorReqIdRef.current) return;
-        // Gemini TTS is unavailable (for example the daily quota is reached).
-        // Use the free voice built into the browser so every question still has audio.
-        const repeatText = getRepeatPhraseText(lang, rollRepeatPhraseVariant());
-        if (withNextPhrase) {
+      // Play a built-in clip, or read the same words with the browser voice
+      // only when that clip is missing.
+      const playClip = async (
+        clip: FetchNarrationResult | null,
+        fallbackText: string,
+      ): Promise<'ended' | 'blocked' | 'unsupported'> => {
+        if (clip) {
           setNarratorStatus('playing');
-          await speakTextWithBrowser(getPhraseText('next-question', lang), lang);
-          if (reqId !== narratorReqIdRef.current) return;
+          return playNarrationToEnd(clip.objectUrl);
         }
+        if (!fallbackText) return 'unsupported';
         setNarratorStatus('playing');
-        const firstPass = await speakTextWithBrowser(questionText, lang);
-        if (reqId !== narratorReqIdRef.current) return;
-        await speakTextWithBrowser(repeatText, lang);
-        if (reqId !== narratorReqIdRef.current) return;
-        const secondPass = await speakTextWithBrowser(questionText, lang);
-        if (reqId !== narratorReqIdRef.current) return;
-        if (firstPass === 'unsupported' && secondPass === 'unsupported') {
-          setNarratorError('Could not load voice narration right now.');
-          setNarratorStatus('error');
-        } else {
-          setNarratorStatus('idle');
-        }
+        return speakTextWithBrowser(fallbackText, lang);
+      };
+
+      // Load each clip up front; a missing clip must not hide the cached ones.
+      const questionClip = await loadClip(() =>
+        fetchQuestionNarration(questionId, voice, lang),
+      );
+      if (reqId !== narratorReqIdRef.current) return;
+      const phraseClip = withNextPhrase
+        ? await loadClip(() => fetchPhraseNarration('next-question', voice, lang))
+        : null;
+      if (reqId !== narratorReqIdRef.current) return;
+      const repeatVariant = rollRepeatPhraseVariant();
+      const repeatClip = await loadClip(() =>
+        fetchRepeatPhraseNarration(voice, lang, repeatVariant),
+      );
+      if (reqId !== narratorReqIdRef.current) return;
+
+      if (questionClip) {
+        setNarratorSource(questionClip.source);
+      }
+      if (
+        [questionClip, phraseClip, repeatClip].some((c) => c?.source === 'generated')
+      ) {
+        void refreshClipCounts();
+      }
+
+      const firstPass = await playClip(
+        withNextPhrase ? phraseClip : null,
+        withNextPhrase ? getPhraseText('next-question', lang) : '',
+      );
+      if (reqId !== narratorReqIdRef.current) return;
+      if (firstPass === 'blocked') {
+        setNarratorStatus('blocked');
+        return;
+      }
+
+      const questionPass = await playClip(questionClip, questionText);
+      if (reqId !== narratorReqIdRef.current) return;
+      if (questionPass === 'blocked') {
+        setNarratorStatus('blocked');
+        return;
+      }
+
+      // Read the question again, after a rolled repeat phrase.
+      const repeatState = await playClip(
+        repeatClip,
+        getRepeatPhraseText(lang, repeatVariant),
+      );
+      if (reqId !== narratorReqIdRef.current) return;
+      if (repeatState === 'blocked') {
+        setNarratorStatus('blocked');
+        return;
+      }
+
+      const secondPass = await playClip(questionClip, questionText);
+      if (reqId !== narratorReqIdRef.current) return;
+      if (secondPass === 'blocked') {
+        setNarratorStatus('blocked');
+        return;
+      }
+      if (questionPass === 'unsupported' && secondPass === 'unsupported') {
+        setNarratorError('Could not load voice narration right now.');
+        setNarratorStatus('error');
+      } else {
+        setNarratorStatus('idle');
       }
     },
     [refreshClipCounts],
@@ -940,7 +970,13 @@ export default function QuizArena({
     : celebrateKey;
 
   return (
-    <div className="min-h-[calc(100vh-56px)] md:min-h-[calc(100vh-72px)] bg-[#1B1538] text-white px-3 sm:px-6 py-3 sm:py-7">
+    <div
+      className={`${
+        focusMode
+          ? 'min-h-screen'
+          : 'min-h-[calc(100vh-56px)] md:min-h-[calc(100vh-72px)]'
+      } bg-[#1B1538] text-white px-3 sm:px-6 py-3 sm:py-7`}
+    >
       <ConfettiCanvas
         triggerKey={confettiBurst.key}
         variant={confettiBurst.variant}
@@ -957,15 +993,25 @@ export default function QuizArena({
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-indigo-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Exit Arena</span>
-              <span className="sm:hidden">Exit</span>
+              {focusMode ? (
+                <span>Exit</span>
+              ) : (
+                <>
+                  <span className="hidden sm:inline">Exit Arena</span>
+                  <span className="sm:hidden">Exit</span>
+                </>
+              )}
             </button>
 
             <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-indigo-200 min-w-0">
-              <span className="font-display font-bold text-white truncate max-w-[115px] sm:max-w-none">
-                {modeLabel}
-              </span>
-              <span aria-hidden="true">·</span>
+              {!focusMode && (
+                <>
+                  <span className="font-display font-bold text-white truncate max-w-[115px] sm:max-w-none">
+                    {modeLabel}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
               <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
                 {activeIndex + 1}/{questions.length}
               </span>
@@ -989,7 +1035,7 @@ export default function QuizArena({
           </div>
 
           <div className="flex items-center gap-2.5">
-            {!isMultiplayer && onOpenMultiplayerHub && (
+            {!isMultiplayer && !focusMode && onOpenMultiplayerHub && (
               <button
                 type="button"
                 onClick={onOpenMultiplayerHub}
@@ -999,7 +1045,7 @@ export default function QuizArena({
                 Host / Join Room
               </button>
             )}
-            {canControlFlow && (
+            {!focusMode && canControlFlow && (
               <button
                 type="button"
                 onClick={toggleAutoNext}
@@ -1031,20 +1077,22 @@ export default function QuizArena({
               onToggleEnabled={toggleNarrator}
               onSelectVoice={handleSelectVoice}
             />
-            <button
-              type="button"
-              onClick={toggleHaptics}
-              aria-label={hapticsOn ? 'Disable vibration feedback' : 'Enable vibration feedback'}
-              aria-pressed={hapticsOn}
-              title={hapticsOn ? 'Vibration feedback on' : 'Vibration feedback off'}
-              className={`p-2 rounded-xl border transition-colors cursor-pointer ${
-                hapticsOn
-                  ? 'bg-amber-400/18 border-amber-300/45 text-amber-300 hover:bg-amber-400/28'
-                  : 'bg-white/10 border-transparent text-indigo-200/60 hover:bg-white/20'
-              }`}
-            >
-              <Vibrate className="w-4 h-4" />
-            </button>
+            {!focusMode && (
+              <button
+                type="button"
+                onClick={toggleHaptics}
+                aria-label={hapticsOn ? 'Disable vibration feedback' : 'Enable vibration feedback'}
+                aria-pressed={hapticsOn}
+                title={hapticsOn ? 'Vibration feedback on' : 'Vibration feedback off'}
+                className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+                  hapticsOn
+                    ? 'bg-amber-400/18 border-amber-300/45 text-amber-300 hover:bg-amber-400/28'
+                    : 'bg-white/10 border-transparent text-indigo-200/60 hover:bg-white/20'
+                }`}
+              >
+                <Vibrate className="w-4 h-4" />
+              </button>
+            )}
             <button
               type="button"
               onClick={toggleSound}
@@ -1059,6 +1107,18 @@ export default function QuizArena({
             >
               {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                onClick={onToggleFullscreen}
+                aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+                aria-pressed={isFullscreen}
+                title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+                className="p-2 rounded-xl border border-white/10 bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+              >
+                {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+              </button>
+            )}
           </div>
         </div>
 
