@@ -1,0 +1,6 @@
+{
+  "name": "SelahQuest",
+  "description": "A vibrant Bible quiz arena with live multiplayer rooms, a global leaderboard, customizable 3D characters, and daily Scripture challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

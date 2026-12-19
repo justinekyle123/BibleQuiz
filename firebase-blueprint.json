@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing email, saved 3D avatar customization, and cumulative stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "avatarConfig": { "type": "object", "description": "3D avatar customization options." },
+        "totalScore": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "gamesWon": { "type": "number" },
+        "correctAnswers": { "type": "number" },
+        "totalQuestionsAnswered": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "lastDailyDate": { "type": "string", "maxLength": 12 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "email",
+        "displayName",
+        "avatarConfig",
+        "totalScore",
+        "gamesPlayed",
+        "gamesWon",
+        "correctAnswers",
+        "totalQuestionsAnswered",
+        "currentStreak",
+        "bestStreak",
+        "lastDailyDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII global leaderboard entry displaying player rank metrics and 3D avatar preview config.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "avatarConfig": { "type": "object", "description": "Public 3D avatar customization config." },
+        "totalScore": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "dailyStreak": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "gamesWon": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "isPublic",
+        "avatarConfig",
+        "totalScore",
+        "bestScore",
+        "dailyStreak",
+        "gamesPlayed",
+        "gamesWon",
+        "accuracy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Live multiplayer Bible quiz room synchronized across connected players.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[A-Z0-9]{6}$" },
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard", "mixed"] },
+        "questionCount": { "type": "number" },
+        "questionIds": { "type": "array", "description": "Bounded list of up to 20 question IDs." },
+        "timePerQuestion": { "type": "number" },
+        "status": { "type": "string", "enum": ["lobby", "question", "reveal", "finished"] },
+        "currentIndex": { "type": "number" },
+        "roundStartedAtMs": { "type": "number" },
+        "playerCount": { "type": "number" },
+        "isOpen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "hostName",
+        "topic",
+        "difficulty",
+        "questionCount",
+        "questionIds",
+        "timePerQuestion",
+        "status",
+        "currentIndex",
+        "roundStartedAtMs",
+        "playerCount",
+        "isOpen",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomPlayer": {
+      "title": "RoomPlayer",
+      "description": "Player state within a multiplayer room subcollection.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[A-Z0-9]{6}$" },
+        "playerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarConfig": { "type": "object" },
+        "score": { "type": "number" },
+        "streak": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "lastAnswerIndex": { "type": "number" },
+        "lastAnswerCorrect": { "type": "boolean" },
+        "answeredRound": { "type": "number" },
+        "isReady": { "type": "boolean" },
+        "isHost": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "playerId",
+        "displayName",
+        "avatarConfig",
+        "score",
+        "streak",
+        "correctCount",
+        "lastAnswerIndex",
+        "lastAnswerCorrect",
+        "answeredRound",
+        "isReady",
+        "isHost",
+        "joinedAt",
+        "updatedAt"
+      ]
+    },
+    "DailyAttempt": {
+      "title": "DailyAttempt",
+      "description": "Immutable daily Bible challenge completion record for a user on a given date.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "score": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "score",
+        "correctCount",
+        "totalQuestions",
+        "completedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles with PII (email) and saved 3D avatar config."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII global leaderboard entries."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Live multiplayer quiz rooms."
+    },
+    "/rooms/{roomId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/RoomPlayer" },
+      "description": "Live player entries within a multiplayer room."
+    },
+    "/dailyAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/DailyAttempt" },
+      "description": "Immutable daily challenge attempts per user and date."
+    }
+  }
+}
