@@ -33,6 +33,13 @@ const PHRASES = {
 
 type PhraseId = keyof typeof PHRASES;
 
+// The narrator rolls one of these when it reads a question a second time.
+const REPEAT_PHRASES: Record<AppLanguage, string[]> = {
+  en: ['Let me repeat.', 'Once again.', 'I will repeat.', "I'll repeat the question."],
+  tl: ['Uulitin ko.', 'Muling sabihin.', 'Uulitin ko ang tanong.', 'Uulitin ko muli ang tanong.'],
+  ceb: ['Balikon nako.', 'Sa makausa pa.', 'Balikon nako ang pangutana.', 'Balikon nako usab ang pangutana.'],
+};
+
 const CACHE_DIR = path.join(process.cwd(), '.tts-cache');
 const QUESTION_MAP = new Map(BIBLE_QUESTIONS.map((q) => [q.id, q]));
 
@@ -255,7 +262,14 @@ export async function GET(req: NextRequest) {
   const withNextPhrase = searchParams.get('prefix') === 'next';
 
   let spokenText = '';
-  if (phraseParam) {
+  if (phraseParam === 'repeat-question') {
+    const options = REPEAT_PHRASES[lang] ?? REPEAT_PHRASES.en;
+    const rawVariant = Number.parseInt(searchParams.get('variant') ?? '0', 10);
+    const variant = Number.isFinite(rawVariant)
+      ? Math.min(Math.max(rawVariant, 0), options.length - 1)
+      : 0;
+    spokenText = options[variant];
+  } else if (phraseParam) {
     if (!isPhraseId(phraseParam)) {
       return NextResponse.json({ error: 'Unknown narration phrase.' }, { status: 400 });
     }

@@ -56,12 +56,14 @@ import {
 import {
   fetchPhraseNarration,
   fetchQuestionNarration,
+  fetchRepeatPhraseNarration,
   getBrowserCachedClipCount,
   getNarratorEnabled,
   getNarratorVoice,
   getPhraseText,
+  getRepeatPhraseText,
   playNarrationToEnd,
-  playNarrationUrl,
+  rollRepeatPhraseVariant,
   setNarratorEnabled,
   setNarratorVoice,
   speakTextWithBrowser,
@@ -304,30 +306,52 @@ export default function QuizArena({
           void refreshClipCounts();
         }
 
-        await playNarrationUrl(result.objectUrl, {
-          onStart: () => {
-            if (reqId === narratorReqIdRef.current) setNarratorStatus('playing');
-          },
-          onEnd: () => {
-            if (reqId === narratorReqIdRef.current) setNarratorStatus('idle');
-          },
-          onAutoplayBlocked: () => {
-            if (reqId === narratorReqIdRef.current) setNarratorStatus('blocked');
-          },
-        });
+        setNarratorStatus('playing');
+        const firstPass = await playNarrationToEnd(result.objectUrl);
+        if (reqId !== narratorReqIdRef.current) return;
+        if (firstPass === 'blocked') {
+          setNarratorStatus('blocked');
+          return;
+        }
+
+        // Read the question again, after a rolled repeat phrase.
+        const repeatResult = await fetchRepeatPhraseNarration(
+          voice,
+          lang,
+          rollRepeatPhraseVariant(),
+        );
+        if (reqId !== narratorReqIdRef.current) return;
+        if (repeatResult.source === 'generated') {
+          void refreshClipCounts();
+        }
+        const repeatState = await playNarrationToEnd(repeatResult.objectUrl);
+        if (reqId !== narratorReqIdRef.current) return;
+        if (repeatState === 'blocked') {
+          setNarratorStatus('blocked');
+          return;
+        }
+
+        const secondPass = await playNarrationToEnd(result.objectUrl);
+        if (reqId !== narratorReqIdRef.current) return;
+        setNarratorStatus(secondPass === 'blocked' ? 'blocked' : 'idle');
       } catch {
         if (reqId !== narratorReqIdRef.current) return;
         // Gemini TTS is unavailable (for example the daily quota is reached).
         // Use the free voice built into the browser so every question still has audio.
+        const repeatText = getRepeatPhraseText(lang, rollRepeatPhraseVariant());
         if (withNextPhrase) {
           setNarratorStatus('playing');
           await speakTextWithBrowser(getPhraseText('next-question', lang), lang);
           if (reqId !== narratorReqIdRef.current) return;
         }
         setNarratorStatus('playing');
-        const state = await speakTextWithBrowser(questionText, lang);
+        const firstPass = await speakTextWithBrowser(questionText, lang);
         if (reqId !== narratorReqIdRef.current) return;
-        if (state === 'unsupported') {
+        await speakTextWithBrowser(repeatText, lang);
+        if (reqId !== narratorReqIdRef.current) return;
+        const secondPass = await speakTextWithBrowser(questionText, lang);
+        if (reqId !== narratorReqIdRef.current) return;
+        if (firstPass === 'unsupported' && secondPass === 'unsupported') {
           setNarratorError('Could not load voice narration right now.');
           setNarratorStatus('error');
         } else {

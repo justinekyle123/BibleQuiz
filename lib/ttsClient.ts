@@ -97,6 +97,24 @@ export function getPhraseText(phrase: NarrationPhraseId, lang: NarrationLang): s
   return NARRATION_PHRASES[phrase]?.[lang] ?? NARRATION_PHRASES[phrase]?.en ?? '';
 }
 
+// The narrator rolls one of these before it reads a question a second time.
+export const NARRATION_REPEAT_PHRASES: Record<NarrationLang, string[]> = {
+  en: ['Let me repeat.', 'Once again.', 'I will repeat.', "I'll repeat the question."],
+  tl: ['Uulitin ko.', 'Muling sabihin.', 'Uulitin ko ang tanong.', 'Uulitin ko muli ang tanong.'],
+  ceb: ['Balikon nako.', 'Sa makausa pa.', 'Balikon nako ang pangutana.', 'Balikon nako usab ang pangutana.'],
+};
+
+export const REPEAT_PHRASE_COUNT = 4;
+
+export function getRepeatPhraseText(lang: NarrationLang, variant: number): string {
+  const options = NARRATION_REPEAT_PHRASES[lang] ?? NARRATION_REPEAT_PHRASES.en;
+  return options[Math.min(Math.max(variant, 0), options.length - 1)] ?? options[0];
+}
+
+export function rollRepeatPhraseVariant(): number {
+  return Math.floor(Math.random() * REPEAT_PHRASE_COUNT);
+}
+
 // Free browser voice fallback (used when the Gemini TTS quota is reached).
 export async function speakTextWithBrowser(
   text: string,
@@ -223,6 +241,20 @@ export async function fetchPhraseNarration(
   lang: NarrationLang = 'en',
 ): Promise<FetchNarrationResult> {
   const params = new URLSearchParams({ phrase, voice, lang });
+  return fetchClip(`/api/tts?${params.toString()}`);
+}
+
+export async function fetchRepeatPhraseNarration(
+  voice: NarratorVoiceId,
+  lang: NarrationLang = 'en',
+  variant: number,
+): Promise<FetchNarrationResult> {
+  const params = new URLSearchParams({
+    phrase: 'repeat-question',
+    variant: String(variant),
+    voice,
+    lang,
+  });
   return fetchClip(`/api/tts?${params.toString()}`);
 }
 
