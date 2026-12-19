@@ -4,47 +4,71 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { NextRequest, NextResponse } from 'next/server';
 import { BIBLE_QUESTIONS } from '@/lib/questions';
+import { getLocalizedQuestion } from '@/lib/questionTranslations';
+import type { AppLanguage } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const TTS_MODEL = 'gemini-3.8-flash-lite-tts';
+// Tried in order. Each model has its own free-tier daily quota.
+const TTS_MODELS = [
+  'gemini-3.8-flash-lite-tts',
+  'gemini-3.8-flash-tts',
+  'gemini-3.1-flash-tts-preview',
+  'gemini-2.5-flash-preview-tts',
+  'gemini-2.5-pro-preview-tts',
+];
+const TTS_MODEL = TTS_MODELS[0];
+
 const ALLOWED_VOICES = ['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr'] as const;
 type AllowedVoice = (typeof ALLOWED_VOICES)[number];
 
-const VOICE_STYLE_HINTS: Record<AllowedVoice, string> = {
-  Kore: 'Warm, clear, encouraging Bible quiz narrator with crisp pacing',
-  Puck: 'Friendly, lively, upbeat trivia game host with clear diction',
-  Charon: 'Deep, calm, authoritative Scripture reader with measured pacing',
-  Fenrir: 'Bold, engaging storyteller voice with clear emphasis on the question',
-  Zephyr: 'Gentle, articulate, serene narrator with natural pauses',
-};
+const PHRASES = {
+  'next-question': {
+    en: 'Next question.',
+    tl: 'Susunod na tanong.',
+    ceb: 'Sunod nga pangutana.',
+  },
+} as const;
+
+type PhraseId = keyof typeof PHRASES;
 
 const CACHE_DIR = path.join(process.cwd(), '.tts-cache');
 const QUESTION_MAP = new Map(BIBLE_QUESTIONS.map((q) => [q.id, q]));
 
-// Dedicated v1beta audio client at module scope (TTS requires v1beta).
-const apiKey = process.env.GEMINI_VOICE_API_KEY || process.env.GEMINI_API_KEY;
-const audioAi = new GoogleGenAI({
-  apiKey,
-  apiVersion: 'v1beta',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
+// Deduplicate simultaneous requests for the exact same text + voice so we only bill once.
+const inFlight = new Map<string, Promise<{ buffer: Buffer; model: string }>>();
 
-// Deduplicate simultaneous requests for the exact same question + voice so we only bill once.
-const inFlight = new Map<string, Promise<Buffer>>();
+function readApiKeys(): string[] {
+  const keys: string[] = [];
+  const push = (raw: string | undefined) => {
+    if (!raw) return;
+    for (const part of raw.split(',')) {
+      const key = part.trim();
+      if (key && !keys.includes(key)) keys.push(key);
+    }
+  };
+  push(process.env.GEMINI_VOICE_API_KEYS);
+  push(process.env.GEMINI_VOICE_API_KEY);
+  push(process.env.GEMINI_API_KEY);
+  return keys;
+}
 
 function isAllowedVoice(v: string): v is AllowedVoice {
   return (ALLOWED_VOICES as readonly string[]).includes(v);
 }
 
-function buildCacheKey(questionId: string, voice: AllowedVoice, spokenText: string): string {
+function normalizeLang(raw: string): AppLanguage {
+  return raw === 'tl' || raw === 'ceb' ? raw : 'en';
+}
+
+function isPhraseId(raw: string): raw is PhraseId {
+  return Object.prototype.hasOwnProperty.call(PHRASES, raw);
+}
+
+function buildCacheKey(model: string, voice: string, lang: string, spokenText: string): string {
   return createHash('sha256')
-    .update(`${TTS_MODEL}|${voice}|${questionId}|${spokenText}`)
+    .update(`${model}|${voice}|${lang}|${spokenText}`)
     .digest('hex');
 }
 
@@ -61,6 +85,18 @@ async function readCachedWav(cacheKey: string): Promise<Buffer | null> {
   } catch {
     return null;
   }
+}
+
+async function readAnyCachedWav(
+  voice: string,
+  lang: string,
+  spokenText: string,
+): Promise<Buffer | null> {
+  for (const model of TTS_MODELS) {
+    const cached = await readCachedWav(buildCacheKey(model, voice, lang, spokenText));
+    if (cached) return cached;
+  }
+  return null;
 }
 
 async function writeCachedWav(cacheKey: string, wavBuffer: Buffer): Promise<void> {
@@ -81,60 +117,106 @@ async function countCachedFiles(): Promise<number> {
   }
 }
 
-async function generateAndCacheSpeech(
-  cacheKey: string,
+// Gemini TTS can return raw PCM (audio/L16). Wrap it in a WAV header so browsers can play it.
+function wrapPcmAsWav(pcm: Buffer, mimeType: string): Buffer {
+  const rateMatch = /rate=(\d+)/i.exec(mimeType);
+  const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+  const channelsMatch = /channels=(\d+)/i.exec(mimeType);
+  const channels = channelsMatch ? Number(channelsMatch[1]) : 1;
+  const bitsPerSample = 16;
+  const byteRate = sampleRate * channels * (bitsPerSample / 8);
+  const blockAlign = channels * (bitsPerSample / 8);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+class QuotaError extends Error {}
+
+async function generateSpeech(
   spokenText: string,
   voice: AllowedVoice,
+  keys: string[],
+): Promise<{ buffer: Buffer; model: string }> {
+  let lastError: unknown = null;
+  for (const model of TTS_MODELS) {
+    for (const apiKey of keys) {
+      try {
+        const ai = new GoogleGenAI({
+          apiKey,
+          apiVersion: 'v1beta',
+          httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+        });
+
+        const response = await ai.models.generateContent({
+          model,
+          contents: spokenText,
+          config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: voice },
+              },
+            },
+          },
+        });
+
+        const part = response.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+        const data = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType ?? 'audio/wav';
+        if (!data) throw new Error('No audio data returned by Gemini TTS.');
+
+        const raw = Buffer.from(data, 'base64');
+        const isPcm = /l16|pcm/i.test(mimeType) && !/wav/i.test(mimeType);
+        const wavBuffer = isPcm ? wrapPcmAsWav(raw, mimeType) : raw;
+        if (wavBuffer.length <= 44) throw new Error('Received empty audio clip from Gemini TTS.');
+        return { buffer: wavBuffer, model };
+      } catch (err) {
+        lastError = err;
+        // A rejected key or exhausted model quota: try the next option.
+      }
+    }
+  }
+  const message = lastError instanceof Error ? lastError.message : '';
+  if (/429|quota|resource_exhausted/i.test(message)) {
+    throw new QuotaError(message);
+  }
+  throw lastError instanceof Error ? lastError : new Error('Unable to generate speech.');
+}
+
+async function generateAndCacheSpeech(
+  voice: AllowedVoice,
+  lang: string,
+  spokenText: string,
+  keys: string[],
 ): Promise<Buffer> {
-  const existingPromise = inFlight.get(cacheKey);
-  if (existingPromise) return existingPromise;
+  const flightKey = `${voice}|${lang}|${spokenText}`;
+  const existingPromise = inFlight.get(flightKey);
+  if (existingPromise) return (await existingPromise).buffer;
 
   const task = (async () => {
-    const interaction = await audioAi.interactions.create({
-      model: TTS_MODEL,
-      input: [
-        {
-          type: 'text',
-          text: spokenText,
-          annotations: [
-            {
-              type: 'speech_metadata',
-              style: VOICE_STYLE_HINTS[voice],
-            },
-          ],
-        },
-      ],
-      response_format: { type: 'audio' },
-      generation_config: {
-        speech_config: [
-          {
-            language: 'en-US',
-            voice,
-          },
-        ],
-      },
-      store: false,
-    });
-
-    const audio = interaction.output_audio;
-    if (!audio?.data) {
-      throw new Error('No audio data returned by Gemini TTS.');
-    }
-
-    const wavBuffer = Buffer.from(audio.data, 'base64');
-    if (wavBuffer.length <= 44) {
-      throw new Error('Received empty audio clip from Gemini TTS.');
-    }
-
-    await writeCachedWav(cacheKey, wavBuffer);
-    return wavBuffer;
+    const { buffer, model } = await generateSpeech(spokenText, voice, keys);
+    await writeCachedWav(buildCacheKey(model, voice, lang, spokenText), buffer);
+    return { buffer, model };
   })();
 
-  inFlight.set(cacheKey, task);
+  inFlight.set(flightKey, task);
   try {
-    return await task;
+    return (await task).buffer;
   } finally {
-    inFlight.delete(cacheKey);
+    inFlight.delete(flightKey);
   }
 }
 
@@ -152,44 +234,57 @@ function wavResponse(wavBuffer: Buffer, cacheStatus: 'HIT' | 'MISS'): NextRespon
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
+  const keys = readApiKeys();
 
   if (searchParams.get('mode') === 'status') {
     const cachedCount = await countCachedFiles();
     return NextResponse.json({
-      configured: Boolean(process.env.GEMINI_VOICE_API_KEY || process.env.GEMINI_API_KEY),
+      configured: keys.length > 0,
       cachedCount,
       model: TTS_MODEL,
+      models: TTS_MODELS,
       voices: ALLOWED_VOICES,
     });
   }
 
   const questionId = (searchParams.get('questionId') ?? '').trim();
+  const phraseParam = (searchParams.get('phrase') ?? '').trim();
   const rawVoice = (searchParams.get('voice') ?? 'Kore').trim();
   const voice: AllowedVoice = isAllowedVoice(rawVoice) ? rawVoice : 'Kore';
+  const lang = normalizeLang((searchParams.get('lang') ?? 'en').trim());
+  const withNextPhrase = searchParams.get('prefix') === 'next';
 
-  const question = QUESTION_MAP.get(questionId);
-  if (!question) {
-    return NextResponse.json(
-      { error: 'Unknown question ID. Narration is limited to quiz bank questions.' },
-      { status: 400 },
-    );
+  let spokenText = '';
+  if (phraseParam) {
+    if (!isPhraseId(phraseParam)) {
+      return NextResponse.json({ error: 'Unknown narration phrase.' }, { status: 400 });
+    }
+    spokenText = PHRASES[phraseParam][lang];
+  } else {
+    const question = QUESTION_MAP.get(questionId);
+    if (!question) {
+      return NextResponse.json(
+        { error: 'Unknown question ID. Narration is limited to quiz bank questions.' },
+        { status: 400 },
+      );
+    }
+    const localized = getLocalizedQuestion(question, lang);
+    const prefix = withNextPhrase ? `${PHRASES['next-question'][lang]} ` : '';
+    spokenText = `${prefix}${localized.question}`.trim();
   }
 
-  const spokenText = question.question.trim();
-  const cacheKey = buildCacheKey(question.id, voice, spokenText);
-
   // 1. Check persistent server-side disk cache first (zero API credits!)
-  const cached = await readCachedWav(cacheKey);
+  const cached = await readAnyCachedWav(voice, lang, spokenText);
   if (cached) {
     return wavResponse(cached, 'HIT');
   }
 
   // 2. Ensure a server-side Gemini key is configured before calling upstream
-  if (!process.env.GEMINI_VOICE_API_KEY && !process.env.GEMINI_API_KEY) {
+  if (keys.length === 0) {
     return NextResponse.json(
       {
         error:
-          'Voice narration key is not configured yet. Please add GEMINI_VOICE_API_KEY (or GEMINI_API_KEY) in Settings > Secrets.',
+          'Voice narration key is not configured yet. Please add GEMINI_VOICE_API_KEY (or GEMINI_API_KEY) to .env.local.',
       },
       { status: 503 },
     );
@@ -197,13 +292,16 @@ export async function GET(req: NextRequest) {
 
   // 3. Generate once, persist atomically to disk, and return WAV bytes
   try {
-    const wavBuffer = await generateAndCacheSpeech(cacheKey, spokenText, voice);
+    const wavBuffer = await generateAndCacheSpeech(voice, lang, spokenText, keys);
     return wavResponse(wavBuffer, 'MISS');
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to generate question narration.';
     const lower = message.toLowerCase();
     const status =
-      lower.includes('429') || lower.includes('quota') || lower.includes('resource_exhausted')
+      err instanceof QuotaError ||
+      lower.includes('429') ||
+      lower.includes('quota') ||
+      lower.includes('resource_exhausted')
         ? 429
         : lower.includes('403') || lower.includes('api_key') || lower.includes('permission')
           ? 403
@@ -212,7 +310,7 @@ export async function GET(req: NextRequest) {
       status === 429
         ? 'Voice narration quota reached. Please check your Gemini API plan or try again shortly.'
         : status === 403
-          ? 'Voice narration API key was rejected. Please verify your key in Settings > Secrets.'
+          ? 'Voice narration API key was rejected. Please verify your key in .env.local.'
           : 'Could not generate voice narration right now. Please try again.';
     return NextResponse.json({ error: friendly }, { status });
   }

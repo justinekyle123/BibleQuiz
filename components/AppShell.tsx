@@ -28,6 +28,7 @@ import { getStreakMultiplier, recordGuestDailyCompletion } from '@/lib/streakRew
 import type { AppView, BibleQuestion, QuizTopic } from '@/lib/types';
 import { useAuth } from './AuthProvider';
 import CharacterCustomizer from './CharacterCustomizer';
+import LanguageSwitcher from './LanguageSwitcher';
 import DailyChallengeView from './DailyChallengeView';
 import GlobalLeaderboard from './GlobalLeaderboard';
 import MultiplayerHub from './MultiplayerHub';
@@ -231,7 +232,8 @@ export default function AppShell() {
           </nav>
 
           {/* Zone 3: 1 Primary Action */}
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <LanguageSwitcher compact />
             {user ? (
               <button
                 type="button"

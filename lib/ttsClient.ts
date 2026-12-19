@@ -16,6 +16,9 @@ export const NARRATOR_VOICES: NarratorVoiceMeta[] = [
   { id: 'Fenrir', label: 'Fenrir', tone: 'Bold narrator' },
 ];
 
+export type NarrationLang = 'en' | 'tl' | 'ceb';
+export type NarrationPhraseId = 'next-question';
+
 const NARRATOR_ENABLED_KEY = 'selahquest_narrator_v1';
 const NARRATOR_VOICE_KEY = 'selahquest_narrator_voice_v1';
 const BROWSER_CACHE_NAME = 'selahquest-tts-v1';
@@ -73,6 +76,63 @@ export function stopNarration(): void {
     activeAudio.currentTime = 0;
     activeAudio = null;
   }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export const NARRATION_PHRASES: Record<NarrationPhraseId, Record<NarrationLang, string>> = {
+  'next-question': {
+    en: 'Next question.',
+    tl: 'Susunod na tanong.',
+    ceb: 'Sunod nga pangutana.',
+  },
+};
+
+export function getPhraseText(phrase: NarrationPhraseId, lang: NarrationLang): string {
+  return NARRATION_PHRASES[phrase]?.[lang] ?? NARRATION_PHRASES[phrase]?.en ?? '';
+}
+
+// Free browser voice fallback (used when the Gemini TTS quota is reached).
+export async function speakTextWithBrowser(
+  text: string,
+  lang: NarrationLang = 'en',
+): Promise<'ended' | 'unsupported'> {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text.trim()) {
+    return 'unsupported';
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (result: 'ended' | 'unsupported') => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
+    };
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const langTag = lang === 'tl' || lang === 'ceb' ? 'fil-PH' : 'en-US';
+      utterance.lang = langTag;
+      const voices = window.speechSynthesis.getVoices();
+      const prefix = lang === 'en' ? 'en' : 'fil';
+      const match =
+        voices.find((v) => v.lang?.toLowerCase().startsWith(prefix)) ??
+        voices.find((v) => v.lang?.toLowerCase().startsWith(lang === 'en' ? 'en' : 'tl'));
+      if (match) utterance.voice = match;
+      utterance.rate = 0.98;
+      utterance.onend = () => finish('ended');
+      utterance.onerror = () => finish('ended');
+      window.speechSynthesis.speak(utterance);
+      // Safety timeout in case the browser never fires onend.
+      window.setTimeout(() => finish('ended'), Math.max(5000, text.length * 120));
+    } catch {
+      finish('unsupported');
+    }
+  });
 }
 
 export async function getBrowserCachedClipCount(): Promise<number> {
@@ -91,12 +151,7 @@ export interface FetchNarrationResult {
   source: 'local-cache' | 'server-cache' | 'generated';
 }
 
-export async function fetchQuestionNarration(
-  questionId: string,
-  voice: NarratorVoiceId,
-): Promise<FetchNarrationResult> {
-  const url = `/api/tts?questionId=${encodeURIComponent(questionId)}&voice=${encodeURIComponent(voice)}`;
-
+async function fetchClip(url: string): Promise<FetchNarrationResult> {
   // 1. Instant in-memory ObjectURL cache
   const memUrl = memoryUrlCache.get(url);
   if (memUrl) {
@@ -153,6 +208,24 @@ export async function fetchQuestionNarration(
   };
 }
 
+export async function fetchQuestionNarration(
+  questionId: string,
+  voice: NarratorVoiceId,
+  lang: NarrationLang = 'en',
+): Promise<FetchNarrationResult> {
+  const params = new URLSearchParams({ questionId, voice, lang });
+  return fetchClip(`/api/tts?${params.toString()}`);
+}
+
+export async function fetchPhraseNarration(
+  phrase: NarrationPhraseId,
+  voice: NarratorVoiceId,
+  lang: NarrationLang = 'en',
+): Promise<FetchNarrationResult> {
+  const params = new URLSearchParams({ phrase, voice, lang });
+  return fetchClip(`/api/tts?${params.toString()}`);
+}
+
 export async function playNarrationUrl(
   objectUrl: string,
   callbacks?: {
@@ -182,4 +255,19 @@ export async function playNarrationUrl(
     if (activeAudio === audio) activeAudio = null;
     callbacks?.onAutoplayBlocked?.();
   }
+}
+
+export async function playNarrationToEnd(objectUrl: string): Promise<'ended' | 'blocked'> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (result: 'ended' | 'blocked') => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
+    };
+    void playNarrationUrl(objectUrl, {
+      onEnd: () => done('ended'),
+      onAutoplayBlocked: () => done('blocked'),
+    });
+  });
 }

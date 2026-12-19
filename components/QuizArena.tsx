@@ -35,6 +35,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { calculateQuestionPoints } from '@/lib/questions';
+import { getLocalizedQuestion } from '@/lib/questionTranslations';
+import type { AppLanguage } from '@/lib/types';
 import {
   getHapticsEnabled,
   getSoundEnabled,
@@ -52,13 +54,17 @@ import {
   triggerHaptic,
 } from '@/lib/sound';
 import {
+  fetchPhraseNarration,
   fetchQuestionNarration,
   getBrowserCachedClipCount,
   getNarratorEnabled,
   getNarratorVoice,
+  getPhraseText,
+  playNarrationToEnd,
   playNarrationUrl,
   setNarratorEnabled,
   setNarratorVoice,
+  speakTextWithBrowser,
   stopNarration,
   type NarratorVoiceId,
 } from '@/lib/ttsClient';
@@ -68,6 +74,7 @@ import AvatarBadge from './AvatarBadge';
 import ConfettiCanvas, { type ConfettiVariant } from './ConfettiCanvas';
 import FloatingXpPopups, { type FloatingPopupItem } from './FloatingXpPopups';
 import NarratorControl from './NarratorControl';
+import { useLanguage } from './LanguageProvider';
 
 const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
   ssr: false,
@@ -183,6 +190,7 @@ export default function QuizArena({
   onHostNext,
   onHostEnd,
 }: QuizArenaProps) {
+  const { language } = useLanguage();
   const [localIndex, setLocalIndex] = useState(0);
   const [localPhase, setLocalPhase] = useState<'question' | 'reveal'>('question');
   const [answersByRound, setAnswersByRound] = useState<Record<number, RoundAnswer>>({});
@@ -263,7 +271,13 @@ export default function QuizArena({
   }, []);
 
   const runNarration = useCallback(
-    async (questionId: string, voice: NarratorVoiceId) => {
+    async (
+      questionId: string,
+      voice: NarratorVoiceId,
+      lang: AppLanguage = 'en',
+      withNextPhrase = false,
+      questionText = '',
+    ) => {
       const reqId = narratorReqIdRef.current + 1;
       narratorReqIdRef.current = reqId;
       stopNarration();
@@ -272,7 +286,17 @@ export default function QuizArena({
       setNarratorStatus('loading');
 
       try {
-        const result = await fetchQuestionNarration(questionId, voice);
+        if (withNextPhrase) {
+          const phrase = await fetchPhraseNarration('next-question', voice, lang);
+          if (reqId !== narratorReqIdRef.current) return;
+          const phraseState = await playNarrationToEnd(phrase.objectUrl);
+          if (reqId !== narratorReqIdRef.current) return;
+          if (phraseState === 'blocked') {
+            setNarratorStatus('blocked');
+            return;
+          }
+        }
+        const result = await fetchQuestionNarration(questionId, voice, lang);
         if (reqId !== narratorReqIdRef.current) return;
 
         setNarratorSource(result.source);
@@ -291,12 +315,24 @@ export default function QuizArena({
             if (reqId === narratorReqIdRef.current) setNarratorStatus('blocked');
           },
         });
-      } catch (err) {
+      } catch {
         if (reqId !== narratorReqIdRef.current) return;
-        const msg =
-          err instanceof Error ? err.message : 'Could not load voice narration right now.';
-        setNarratorError(msg);
-        setNarratorStatus('error');
+        // Gemini TTS is unavailable (for example the daily quota is reached).
+        // Use the free voice built into the browser so every question still has audio.
+        if (withNextPhrase) {
+          setNarratorStatus('playing');
+          await speakTextWithBrowser(getPhraseText('next-question', lang), lang);
+          if (reqId !== narratorReqIdRef.current) return;
+        }
+        setNarratorStatus('playing');
+        const state = await speakTextWithBrowser(questionText, lang);
+        if (reqId !== narratorReqIdRef.current) return;
+        if (state === 'unsupported') {
+          setNarratorError('Could not load voice narration right now.');
+          setNarratorStatus('error');
+        } else {
+          setNarratorStatus('idle');
+        }
       }
     },
     [refreshClipCounts],
@@ -640,6 +676,18 @@ export default function QuizArena({
   };
 
   const currentQuestionId = currentQ?.id ?? '';
+  const localizedQ = useMemo(() => {
+    if (!currentQ) return null;
+    const loc = getLocalizedQuestion(currentQ, language);
+    return {
+      ...currentQ,
+      question: loc.question,
+      options: loc.options,
+      explanation: loc.explanation,
+      topicLabel: loc.topicLabel,
+      difficultyLabel: loc.difficultyLabel,
+    };
+  }, [currentQ, language]);
 
   // Auto-read each question using cached Google AI Studio TTS voices
   useEffect(() => {
@@ -657,7 +705,13 @@ export default function QuizArena({
     let cancelled = false;
     queueMicrotask(() => {
       if (!cancelled) {
-        void runNarration(currentQuestionId, narratorVoice);
+        void runNarration(
+          currentQuestionId,
+          narratorVoice,
+          language,
+          activeIndex > 0,
+          localizedQ?.question ?? currentQ?.question ?? '',
+        );
       }
     });
 
@@ -666,7 +720,18 @@ export default function QuizArena({
       narratorReqIdRef.current += 1;
       stopNarration();
     };
-  }, [narratorPrefsReady, currentQuestionId, activePhase, narratorOn, narratorVoice, runNarration]);
+  }, [
+    narratorPrefsReady,
+    currentQuestionId,
+    activePhase,
+    narratorOn,
+    narratorVoice,
+    runNarration,
+    language,
+    activeIndex,
+    localizedQ?.question,
+    currentQ?.question,
+  ]);
 
   const toggleNarrator = useCallback(() => {
     setNarratorOn((prev) => {
@@ -701,8 +766,23 @@ export default function QuizArena({
       setNarratorStatus('idle');
       return;
     }
-    void runNarration(currentQuestionId, narratorVoice);
-  }, [currentQuestionId, narratorStatus, narratorVoice, runNarration]);
+    void runNarration(
+      currentQuestionId,
+      narratorVoice,
+      language,
+      activeIndex > 0,
+      localizedQ?.question ?? currentQ?.question ?? '',
+    );
+  }, [
+    currentQuestionId,
+    narratorStatus,
+    narratorVoice,
+    runNarration,
+    language,
+    activeIndex,
+    localizedQ?.question,
+    currentQ?.question,
+  ]);
 
   const handleExitArena = useCallback(() => {
     narratorReqIdRef.current += 1;
@@ -1091,9 +1171,9 @@ export default function QuizArena({
                 className="rounded-2xl sm:rounded-3xl sm:bg-[#261E4F] sm:border sm:border-white/12 px-2 py-4 sm:p-9 text-center space-y-3 sm:space-y-5"
               >
                 <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-indigo-200/85">
-                  <span>{currentQ.topic}</span>
+                  <span>{localizedQ?.topicLabel ?? currentQ.topic}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="capitalize">{currentQ.difficulty}</span>
+                  <span className="capitalize">{localizedQ?.difficultyLabel ?? currentQ.difficulty}</span>
                   {isDoubleActive && (
                     <>
                       <span aria-hidden="true">·</span>
@@ -1103,7 +1183,7 @@ export default function QuizArena({
                 </div>
 
                 <h2 className="font-display text-xl sm:text-3xl md:text-4xl font-bold text-white leading-snug max-w-3xl mx-auto text-balance">
-                  {currentQ.question}
+                  {localizedQ?.question ?? currentQ.question}
                 </h2>
 
                 {/* Voice Narrator Listen / Replay Control */}
@@ -1232,7 +1312,7 @@ export default function QuizArena({
                 )}
               </AnimatePresence>
 
-              {currentQ.options.map((option, idx) => {
+              {(localizedQ?.options ?? currentQ.options).map((option, idx) => {
                 const style = ANSWER_STYLES[idx];
                 const ShapeIcon = style.icon;
                 const isEliminated = eliminated.includes(idx);
@@ -1505,7 +1585,9 @@ export default function QuizArena({
                       </>
                     )}
                   </div>
-                  <p className="text-sm text-[#4A455E] leading-relaxed">{currentQ.explanation}</p>
+                  <p className="text-sm text-[#4A455E] leading-relaxed">
+                    {localizedQ?.explanation ?? currentQ.explanation}
+                  </p>
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5B3CE6] pt-0.5">
                     <BookOpen className="w-3.5 h-3.5" />
                     <span>{currentQ.reference}</span>
