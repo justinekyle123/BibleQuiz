@@ -24,6 +24,7 @@ import {
   Wand2,
   Zap,
 } from 'lucide-react';
+import { useHideOnScroll } from '@/hooks/useHideOnScroll';
 import { QUIZ_TOPICS, selectQuizQuestions } from '@/lib/questions';
 import { recordGameResult } from '@/lib/quizService';
 import { getStreakMultiplier, recordGuestDailyCompletion } from '@/lib/streakRewards';
@@ -200,11 +201,18 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
   const activeXpMultiplier = getStreakMultiplier(profile?.currentStreak ?? 0);
 
   const isImmersiveMode = Boolean(soloSession);
+  const scrolledHidden = useHideOnScroll();
+  const headerHidden = isImmersiveMode || scrolledHidden;
 
   return (
     <div className="min-h-screen flex flex-col bg-white md:bg-[#F7F6FB] text-[#18132B]">
-      {/* Slim Native-Feel Top Bar */}
-      <header className="sticky top-0 z-40 h-14 md:h-[72px] bg-white border-b border-[#E6E3F2]">
+      {/* Slim Native-Feel Top Bar (hides on scroll down and during quiz gameplay) */}
+      <header
+        className={`sticky top-0 z-40 h-14 md:h-[72px] bg-white border-b border-[#E6E3F2] transition-transform duration-300 will-change-transform ${
+          headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
+        }`}
+        aria-hidden={headerHidden}
+      >
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           {/* Zone 1: Brand Wordmark */}
           <button

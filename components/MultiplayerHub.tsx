@@ -4,13 +4,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic';
 import {
   Check,
+  Clock,
   Copy,
   Crown,
+  ListChecks,
   LogOut,
+  Palette,
   Play,
   Plus,
   RefreshCw,
+  Share2,
+  Sparkles,
   Users,
+  X,
   ArrowRight,
   ChevronRight,
 } from 'lucide-react';
@@ -25,6 +31,7 @@ import {
   submitRoomAnswer,
   subscribeToRoom,
   subscribeToRoomPlayers,
+  syncLocalAvatarToPlayerDoc,
   togglePlayerReady,
 } from '@/lib/quizService';
 import type {
@@ -36,6 +43,7 @@ import type {
 } from '@/lib/types';
 import { useAuth } from './AuthProvider';
 import AvatarBadge from './AvatarBadge';
+import CharacterCustomizer from './CharacterCustomizer';
 import QuizArena from './QuizArena';
 import PodiumSummary from './PodiumSummary';
 
@@ -72,12 +80,24 @@ export default function MultiplayerHub({
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const [customizerOpen, setCustomizerOpen] = useState(false);
 
   // Active multiplayer session state
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
   const [room, setRoom] = useState<RoomDoc | null>(null);
   const [players, setPlayers] = useState<RoomPlayerDoc[]>([]);
   const recordedRoomRef = useRef<string | null>(null);
+  const lastAvatarSyncRef = useRef<string>('');
+
+  // Keep the room player document in sync with the player's current character.
+  useEffect(() => {
+    if (!room || !user) return;
+    const key = `${room.roomCode}|${displayName}|${JSON.stringify(avatarConfig)}`;
+    if (lastAvatarSyncRef.current === key) return;
+    lastAvatarSyncRef.current = key;
+    void syncLocalAvatarToPlayerDoc(room.roomCode, user.uid, displayName, avatarConfig);
+  }, [room, user, displayName, avatarConfig]);
 
   const loadRooms = useCallback(async () => {
     if (!user) return;
@@ -244,6 +264,22 @@ export default function MultiplayerHub({
     window.setTimeout(() => setCopiedCode(false), 1800);
   };
 
+  const handleShareInvite = async () => {
+    if (!room) return;
+    const text = `Join my SelahQuest room! Use code ${room.roomCode}`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'SelahQuest Room', text });
+        return;
+      } catch {
+        // Share sheet cancelled or unavailable; fall back to copy.
+      }
+    }
+    void navigator.clipboard?.writeText(text);
+    setInviteCopied(true);
+    window.setTimeout(() => setInviteCopied(false), 1800);
+  };
+
   const handleHostStart = async () => {
     if (!room || !isHost) return;
     await hostUpdateRoomState(room.roomCode, {
@@ -278,9 +314,34 @@ export default function MultiplayerHub({
     }
   };
 
+  const customizerOverlay = customizerOpen ? (
+    <div className="fixed inset-0 z-[70] bg-white overflow-y-auto overscroll-contain">
+      <div className="sticky top-0 z-10 bg-white/95 border-b border-[#E6E3F2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Palette className="w-5 h-5 text-[#5B3CE6] shrink-0" />
+            <span className="font-display font-bold text-[#18132B] truncate">
+              Customize Character
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCustomizerOpen(false)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F3F1FA] text-[#18132B] hover:bg-[#EAE6F7] transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+            Done
+          </button>
+        </div>
+      </div>
+      <CharacterCustomizer embedded />
+    </div>
+  ) : null;
+
   // --- Active Room: Playing Phase ---
   if (room && (room.status === 'question' || room.status === 'reveal') && user) {
     return (
+      <>
       <QuizArena
         modeLabel="Multiplayer Arena"
         roomCode={room.roomCode}
@@ -307,14 +368,18 @@ export default function MultiplayerHub({
         onHostEnd={() =>
           void hostUpdateRoomState(room.roomCode, { status: 'finished', isOpen: false })
         }
+        onOpenCustomizer={() => setCustomizerOpen(true)}
         onExit={() => void handleLeave()}
       />
+      {customizerOverlay}
+      </>
     );
   }
 
   // --- Active Room: Finished Podium ---
   if (room && room.status === 'finished' && user) {
     return (
+      <>
       <PodiumSummary
         title="Match Complete!"
         subtitle={`Room ${room.roomCode} · ${room.topic}`}
@@ -332,130 +397,239 @@ export default function MultiplayerHub({
         onGoHome={onGoHome}
         onViewLeaderboard={onViewLeaderboard}
       />
+      {customizerOverlay}
+      </>
     );
   }
 
   // --- Active Room: Waiting Lobby ---
   if (room && room.status === 'lobby' && user) {
+    const readyCount = players.filter((p) => p.isHost || p.isReady).length;
+    const settingsChips = [
+      { icon: Sparkles, label: room.topic },
+      { icon: ListChecks, label: `${room.questionCount} questions` },
+      { icon: Clock, label: `${room.timePerQuestion}s timer` },
+      { icon: Users, label: room.isOpen ? 'Public room' : 'Private room' },
+    ];
     return (
-      <div className="max-w-5xl mx-auto md:px-6 md:py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-0 md:py-0 md:mb-6 bg-white md:bg-transparent border-b border-[#E6E3F2] md:border-b-0">
-          <div>
-            <div className="text-[11px] sm:text-xs font-semibold text-[#5C5673]">
-              Lobby · {room.topic} · {room.questionCount} Qs
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18132B] mt-0.5">
-              Share Room Code
-            </h1>
-          </div>
-          <button
-            type="button"
-            onClick={() => void handleLeave()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F7F6FB] md:bg-white border border-[#E6E3F2] text-[#18132B] hover:border-rose-300 hover:text-rose-700 transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            {isHost ? 'Close' : 'Leave'}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 md:gap-6 items-stretch">
-          {/* Code + 3D Avatar Spotlight */}
-          <div className="lg:col-span-5 md:rounded-3xl bg-[#1E1742] text-white md:border md:border-[#2F2566] p-5 sm:p-6 flex flex-col gap-4 sm:gap-5">
-            <div className="text-center space-y-1.5">
-              <div className="text-xs text-indigo-200 font-medium">Join Code</div>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="inline-flex items-center gap-3 px-5 py-2.5 sm:px-6 sm:py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
-              >
-                <span className="font-mono text-3xl sm:text-4xl font-bold tracking-widest text-amber-300">
-                  {room.roomCode}
+      <>
+        <div className="max-w-5xl mx-auto md:px-6 md:py-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-0 md:py-0 md:mb-6 bg-white md:bg-transparent border-b border-[#E6E3F2] md:border-b-0">
+            <div>
+              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#5C5673]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
-                {copiedCode ? (
-                  <Check className="w-5 h-5 text-emerald-300" />
-                ) : (
-                  <Copy className="w-5 h-5 text-indigo-200" />
-                )}
-              </button>
-              <div className="text-xs text-indigo-200/80">
-                {copiedCode ? 'Copied to clipboard!' : 'Tap code to copy for friends'}
+                Live Lobby · {room.topic}
               </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18132B] mt-0.5">
+                Share Room Code
+              </h1>
             </div>
-
-            <div className="rounded-2xl overflow-hidden border border-white/10 h-[210px] sm:h-[260px]">
-              <Avatar3DCanvas
-                config={avatarConfig}
-                className="w-full h-full"
-                interactive
-                includePedestal
-                autoSpin
-                backgroundColor="#161033"
-              />
-            </div>
-
-            {isHost ? (
-              <button
-                type="button"
-                onClick={() => void handleHostStart()}
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl font-display font-bold text-base bg-amber-400 text-[#18132B] hover:bg-amber-300 transition-colors"
-              >
-                <Play className="w-5 h-5 fill-current" />
-                Start Quiz ({players.length} {players.length === 1 ? 'player' : 'players'})
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => void togglePlayerReady(room.roomCode, user.uid, !(myPlayer?.isReady))}
-                className="w-full py-3.5 px-5 rounded-xl font-display font-bold text-base bg-[#5B3CE6] text-white hover:bg-[#4C31C7] transition-colors"
-              >
-                {myPlayer?.isReady ? 'Ready! Waiting for host...' : 'Mark Ready'}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => void handleLeave()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#F7F6FB] md:bg-white border border-[#E6E3F2] text-[#18132B] hover:border-rose-300 hover:text-rose-700 transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+              {isHost ? 'Close' : 'Leave'}
+            </button>
           </div>
 
-          {/* Connected Players Roster */}
-          <div className="lg:col-span-7 bg-white md:rounded-3xl md:border md:border-[#E6E3F2] px-4 py-5 md:p-6">
-            <div className="flex items-center justify-between mb-3 md:mb-4">
-              <div className="flex items-center gap-2 font-display font-bold text-base md:text-lg text-[#18132B]">
-                <Users className="w-5 h-5 text-[#5B3CE6]" />
-                <span>Players in Lobby</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 md:gap-6 items-stretch">
+            {/* Code + 3D Avatar Spotlight */}
+            <div className="lg:col-span-5 md:rounded-3xl bg-gradient-to-b from-[#241B54] to-[#161033] text-white md:border md:border-[#2F2566] p-5 sm:p-6 flex flex-col gap-4 sm:gap-5 relative overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#5B3CE6]/35 blur-3xl"
+              />
+              <div className="relative text-center space-y-1.5">
+                <div className="text-xs text-indigo-200 font-medium">Join Code</div>
+                <button
+                  type="button"
+                  onClick={handleCopyCode}
+                  className="inline-flex items-center gap-3 px-5 py-2.5 sm:px-6 sm:py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition-colors cursor-pointer"
+                >
+                  <span className="font-mono text-3xl sm:text-4xl font-bold tracking-widest text-amber-300">
+                    {room.roomCode}
+                  </span>
+                  {copiedCode ? (
+                    <Check className="w-5 h-5 text-emerald-300" />
+                  ) : (
+                    <Copy className="w-5 h-5 text-indigo-200" />
+                  )}
+                </button>
+                <div className="text-xs text-indigo-200/80">
+                  {copiedCode ? 'Copied to clipboard!' : 'Tap code to copy for friends'}
+                </div>
+                <div className="flex items-center justify-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleShareInvite()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/20 border border-white/10 text-white transition-colors cursor-pointer"
+                  >
+                    {inviteCopied ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-300" />
+                    ) : (
+                      <Share2 className="w-3.5 h-3.5 text-amber-300" />
+                    )}
+                    {inviteCopied ? 'Invite copied' : 'Share invite'}
+                  </button>
+                </div>
               </div>
-              <span className="font-mono text-sm font-semibold tabular-nums text-[#5C5673]">
-                {players.length} / 30
-              </span>
+
+              <div className="relative rounded-2xl overflow-hidden border border-white/10 h-[220px] sm:h-[270px]">
+                <Avatar3DCanvas
+                  config={avatarConfig}
+                  className="w-full h-full"
+                  interactive
+                  includePedestal
+                  autoSpin
+                  backgroundColor="#161033"
+                />
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#100B26]/88 border border-white/10 text-[11px] font-semibold text-indigo-100 truncate max-w-[60%]">
+                  {displayName}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCustomizerOpen(true)}
+                  className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#5B3CE6] text-white hover:bg-[#4C31C7] shadow-lg shadow-black/40 transition-colors cursor-pointer"
+                >
+                  <Palette className="w-3.5 h-3.5" />
+                  Customize
+                </button>
+              </div>
+
+              {isHost ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void handleHostStart()}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl font-display font-bold text-base bg-amber-400 text-[#18132B] hover:bg-amber-300 transition-colors cursor-pointer"
+                  >
+                    <Play className="w-5 h-5 fill-current" />
+                    Start Quiz ({players.length} {players.length === 1 ? 'player' : 'players'})
+                  </button>
+                  <div className="text-center text-[11px] text-indigo-200/80 -mt-1">
+                    {players.length <= 1
+                      ? 'Waiting for friends to join with your code'
+                      : `${readyCount} of ${players.length} players ready`}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void togglePlayerReady(room.roomCode, user.uid, !(myPlayer?.isReady))}
+                    className={`w-full py-3.5 px-5 rounded-xl font-display font-bold text-base transition-colors cursor-pointer ${
+                      myPlayer?.isReady
+                        ? 'bg-emerald-500 text-white hover:bg-emerald-400'
+                        : 'bg-[#5B3CE6] text-white hover:bg-[#4C31C7]'
+                    }`}
+                  >
+                    {myPlayer?.isReady ? 'Ready! Waiting for host...' : 'Mark Ready'}
+                  </button>
+                  <div className="text-center text-[11px] text-indigo-200/80 -mt-1">
+                    You can customize your character while you wait
+                  </div>
+                </>
+              )}
             </div>
 
-            <div className="divide-y divide-[#EFECF7] md:divide-y-0 md:grid md:grid-cols-2 md:gap-3">
-              {players.map((p) => (
-                <div
-                  key={p.playerId}
-                  className={`flex items-center gap-3 py-3 md:p-3.5 md:rounded-2xl md:border ${
-                    p.playerId === user.uid
-                      ? 'md:bg-[#F3F0FF] md:border-[#5B3CE6]/40'
-                      : 'md:bg-[#F9F8FD] md:border-[#E6E3F2]'
-                  }`}
-                >
-                  <AvatarBadge config={p.avatarConfig} size="md" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 font-semibold text-[#18132B] truncate">
-                      <span className="truncate">{p.displayName}</span>
-                      {p.isHost && <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                    </div>
-                    <div className="text-xs text-[#5C5673]">
-                      {p.isHost ? 'Host' : p.isReady ? 'Ready' : 'Joining'}
-                    </div>
-                  </div>
+            {/* Room Details + Connected Players Roster */}
+            <div className="lg:col-span-7 bg-white md:rounded-3xl md:border md:border-[#E6E3F2] px-4 py-5 md:p-6 flex flex-col gap-5">
+              <div className="flex flex-wrap items-center gap-2">
+                {settingsChips.map((chip) => {
+                  const Icon = chip.icon;
+                  return (
+                    <span
+                      key={chip.label}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F7F6FB] border border-[#E6E3F2] text-[11px] sm:text-xs font-semibold text-[#4A455E]"
+                    >
+                      <Icon className="w-3.5 h-3.5 text-[#5B3CE6]" />
+                      {chip.label}
+                    </span>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-display font-bold text-base md:text-lg text-[#18132B]">
+                  <Users className="w-5 h-5 text-[#5B3CE6]" />
+                  <span>Players in Lobby</span>
                 </div>
-              ))}
+                <span className="font-mono text-sm font-semibold tabular-nums text-[#5C5673]">
+                  {players.length} / 30
+                </span>
+              </div>
+
+              {players.length === 0 ? (
+                <div className="text-xs text-[#5C5673]">Waiting for players...</div>
+              ) : (
+                <div className="divide-y divide-[#EFECF7] md:divide-y-0 md:grid md:grid-cols-2 md:gap-3">
+                  {players.map((p) => {
+                    const isMe = p.playerId === user.uid;
+                    return (
+                      <div
+                        key={p.playerId}
+                        className={`flex items-center gap-3 py-3 md:p-3.5 md:rounded-2xl md:border ${
+                          isMe
+                            ? 'md:bg-[#F3F0FF] md:border-[#5B3CE6]/40'
+                            : 'md:bg-[#F9F8FD] md:border-[#E6E3F2]'
+                        }`}
+                      >
+                        <AvatarBadge config={p.avatarConfig} size="md" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 font-semibold text-[#18132B] truncate">
+                            <span className="truncate">{p.displayName}</span>
+                            {p.isHost && <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                            {isMe && (
+                              <span className="px-1.5 py-0.5 rounded-md bg-[#5B3CE6]/10 text-[#5B3CE6] text-[10px] font-bold shrink-0">
+                                You
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            className={`text-xs font-medium ${
+                              p.isHost
+                                ? 'text-amber-600'
+                                : p.isReady
+                                  ? 'text-emerald-600'
+                                  : 'text-[#7E7896]'
+                            }`}
+                          >
+                            {p.isHost ? 'Host' : p.isReady ? 'Ready' : 'Not ready yet'}
+                          </div>
+                        </div>
+                        {!p.isHost && (
+                          <span
+                            className={`inline-flex items-center justify-center w-7 h-7 rounded-full border shrink-0 ${
+                              p.isReady
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                                : 'bg-[#F7F6FB] border-[#E6E3F2] text-[#B0AAC4]'
+                            }`}
+                            aria-hidden="true"
+                          >
+                            <Check className="w-4 h-4" />
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
-      </div>
+        {customizerOverlay}
+      </>
     );
   }
 
   // --- Create / Join Multiplayer Hub (Full-bleed mobile sections, card layout on desktop) ---
   return (
+    <>
     <div className="max-w-5xl mx-auto md:px-6 py-5 md:py-8 bg-white md:bg-transparent">
       {showHeading && (
         <div className="px-4 md:px-0 mb-4 md:mb-6">
@@ -657,5 +831,7 @@ export default function MultiplayerHub({
         </div>
       </div>
     </div>
+    {customizerOverlay}
+    </>
   );
 }

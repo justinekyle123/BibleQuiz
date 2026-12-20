@@ -327,7 +327,15 @@ function OptionCardGrid<T extends string>({
   );
 }
 
-export default function CharacterCustomizer({ onOpenDaily }: { onOpenDaily?: () => void }) {
+export default function CharacterCustomizer({
+  onOpenDaily,
+  embedded = false,
+  onSaved,
+}: {
+  onOpenDaily?: () => void;
+  embedded?: boolean;
+  onSaved?: (name: string, config: AvatarConfig) => void;
+}) {
   const {
     user,
     profile,
@@ -448,6 +456,7 @@ export default function CharacterCustomizer({ onOpenDaily }: { onOpenDaily?: () 
     setSaving(true);
     try {
       await persistAvatarAndName(activeName, avatarConfig);
+      onSaved?.(activeName.trim() || 'Explorer', avatarConfig);
       setNameEdited(null);
       setSavedBaseline(null);
       playFanfareSound();
@@ -487,8 +496,15 @@ export default function CharacterCustomizer({ onOpenDaily }: { onOpenDaily?: () 
   }, [avatarConfig]);
 
   return (
-    <div className="max-w-7xl mx-auto md:px-6 md:py-8 bg-white md:bg-transparent">
+    <div
+      className={
+        embedded
+          ? 'max-w-7xl mx-auto px-3 py-4 sm:px-5 sm:py-6 bg-white md:bg-transparent'
+          : 'max-w-7xl mx-auto md:px-6 md:py-8 bg-white md:bg-transparent'
+      }
+    >
       {/* Studio Heading (compact on mobile, full on desktop) */}
+      {!embedded && (
       <div className="hidden md:flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#18132B] tracking-tight">
@@ -502,6 +518,7 @@ export default function CharacterCustomizer({ onOpenDaily }: { onOpenDaily?: () 
           {user ? 'Syncs to your account & leaderboard' : 'Saved locally until sign-in'}
         </div>
       </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 md:gap-6 items-start">
         {/* Left: Interactive 3D Stage & Studio Controls (edge-to-edge on mobile) */}

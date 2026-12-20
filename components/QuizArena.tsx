@@ -21,6 +21,7 @@ import {
   LogOut,
   Maximize,
   Minimize,
+  Palette,
   Pause,
   RotateCcw,
   Scissors,
@@ -170,6 +171,7 @@ interface QuizArenaProps {
   onHostReveal?: () => void;
   onHostNext?: () => void;
   onHostEnd?: () => void;
+  onOpenCustomizer?: () => void;
   // Focused play page: hide extra controls and show a full screen button.
   focusMode?: boolean;
   isFullscreen?: boolean;
@@ -198,6 +200,7 @@ export default function QuizArena({
   onHostReveal,
   onHostNext,
   onHostEnd,
+  onOpenCustomizer,
   focusMode = false,
   isFullscreen = false,
   onToggleFullscreen,
@@ -1035,6 +1038,17 @@ export default function QuizArena({
           </div>
 
           <div className="flex items-center gap-2.5">
+            {isMultiplayer && onOpenCustomizer && (
+              <button
+                type="button"
+                onClick={onOpenCustomizer}
+                title="Customize character"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Palette className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Customize</span>
+              </button>
+            )}
             {!isMultiplayer && !focusMode && onOpenMultiplayerHub && (
               <button
                 type="button"

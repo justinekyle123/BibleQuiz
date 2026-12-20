@@ -15,6 +15,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
+import { useHideOnScroll } from '@/hooks/useHideOnScroll';
 import { useAuth } from './AuthProvider';
 import LanguageSwitcher from './LanguageSwitcher';
 import MultiplayerHub from './MultiplayerHub';
@@ -64,10 +65,17 @@ export default function MultiplayerPage() {
     logOut,
   } = useAuth();
   const [inRoom, setInRoom] = useState(false);
+  const scrolledHidden = useHideOnScroll();
+  const headerHidden = inRoom || scrolledHidden;
 
   return (
     <div className="min-h-screen flex flex-col bg-white lg:bg-[#F7F6FB] text-[#18132B]">
-      <header className="sticky top-0 z-40 h-14 md:h-[72px] bg-white border-b border-[#E6E3F2]">
+      <header
+        className={`sticky top-0 z-40 h-14 md:h-[72px] bg-white border-b border-[#E6E3F2] transition-transform duration-300 will-change-transform ${
+          headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
+        }`}
+        aria-hidden={headerHidden}
+      >
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           <Link
             href="/"
