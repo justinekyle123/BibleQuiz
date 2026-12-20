@@ -228,14 +228,16 @@ export default function MultiplayerPage() {
         />
       </main>
 
-      <footer className="hidden lg:block border-t border-[#E6E3F2] bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between gap-3 text-xs text-[#5C5673]">
-          <Link href="/" className="font-display font-bold text-[#18132B] text-sm">
-            SelahQuest
-          </Link>
-          <span>Multiplayer Rooms · Live Bible Quiz</span>
-        </div>
-      </footer>
+      {!inRoom && (
+        <footer className="hidden lg:block border-t border-[#E6E3F2] bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between gap-3 text-xs text-[#5C5673]">
+            <Link href="/" className="font-display font-bold text-[#18132B] text-sm">
+              SelahQuest
+            </Link>
+            <span>Multiplayer Rooms · Live Bible Quiz</span>
+          </div>
+        </footer>
+      )}
 
       {!inRoom && (
         <nav

@@ -575,13 +575,15 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
         )}
       </main>
 
-      {/* Desktop Quiet Footer (hidden on mobile where bottom tab bar anchors the app) */}
-      <footer className="hidden lg:block border-t border-[#E6E3F2] bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5C5673]">
-          <span className="font-display font-bold text-[#18132B] text-sm">SelahQuest</span>
-          <span>Live Bible Quiz · Multiplayer Rooms · 3D Characters</span>
-        </div>
-      </footer>
+      {/* Desktop Quiet Footer (hidden on mobile and during play) */}
+      {!isImmersiveMode && (
+        <footer className="hidden lg:block border-t border-[#E6E3F2] bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5C5673]">
+            <span className="font-display font-bold text-[#18132B] text-sm">SelahQuest</span>
+            <span>Live Bible Quiz · Multiplayer Rooms · 3D Characters</span>
+          </div>
+        </footer>
+      )}
 
       {/* Native Mobile Bottom Tab Bar (hidden during immersive QuizArena gameplay) */}
       {!isImmersiveMode && (

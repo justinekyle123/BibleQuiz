@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AlertCircle,
@@ -10,26 +9,17 @@ import {
   Check,
   CheckCircle2,
   Clock,
-  Copy,
-  Crown,
   FastForward,
   Flame,
   Headphones,
   Loader2,
   LogOut,
-  Maximize,
-  Minimize,
-  Palette,
   Pause,
   RotateCcw,
   Sparkles,
   Square,
   Target,
   Trophy,
-  Users,
-  Vibrate,
-  Volume2,
-  VolumeX,
   XCircle,
 } from 'lucide-react';
 import { calculateQuestionPoints } from '@/lib/questions';
@@ -72,11 +62,6 @@ import ConfettiCanvas, { type ConfettiVariant } from './ConfettiCanvas';
 import FloatingXpPopups, { type FloatingPopupItem } from './FloatingXpPopups';
 import NarratorControl from './NarratorControl';
 import { useLanguage } from './LanguageProvider';
-
-const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
-  ssr: false,
-  loading: () => <div className="w-full h-full bg-[#161033]" />,
-});
 
 const ANSWER_STYLES = [
   {
@@ -922,159 +907,8 @@ export default function QuizArena({
       />
       <FloatingXpPopups items={floatingPopups} />
       <div className="relative max-w-7xl mx-auto flex flex-col gap-3 sm:gap-5">
-        {/* Top Arena Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={handleExitArena}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold bg-white/90 hover:bg-white text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              {focusMode ? (
-                <span>Exit</span>
-              ) : (
-                <>
-                  <span className="hidden sm:inline">Exit Arena</span>
-                  <span className="sm:hidden">Exit</span>
-                </>
-              )}
-            </button>
-
-            <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-[#2E2422]/80 min-w-0">
-              {!focusMode && (
-                <>
-                  <span className="font-display font-extrabold text-[#2E2422] truncate max-w-[115px] sm:max-w-none">
-                    {modeLabel}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                </>
-              )}
-              <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-                {activeIndex + 1}/{questions.length}
-              </span>
-            </div>
-
-            {isMultiplayer && roomCode && (
-              <button
-                type="button"
-                onClick={handleCopyRoomCode}
-                title="Copy room code"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] text-xs font-mono font-bold tracking-wider text-[#5B2BE0] transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>{roomCode}</span>
-                {copiedCode ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#2E2422]/70" />
-                )}
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {isMultiplayer && onOpenCustomizer && (
-              <button
-                type="button"
-                onClick={onOpenCustomizer}
-                title="Customize character"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-white/90 hover:bg-white text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Palette className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Customize</span>
-              </button>
-            )}
-            {!isMultiplayer && !focusMode && onOpenMultiplayerHub && (
-              <button
-                type="button"
-                onClick={onOpenMultiplayerHub}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/90 hover:bg-white text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Users className="w-3.5 h-3.5" />
-                Host / Join Room
-              </button>
-            )}
-            {!focusMode && canControlFlow && (
-              <button
-                type="button"
-                onClick={toggleAutoNext}
-                aria-pressed={autoNext}
-                title={
-                  autoNext
-                    ? 'Auto-next question is on (click to turn off)'
-                    : 'Auto-next question is off (click to turn on)'
-                }
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold border-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                  autoNext
-                    ? 'bg-emerald-300/80 border-[#2E2422] text-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none'
-                    : 'bg-white/80 border-[#2E2422]/40 text-[#2E2422]/70 hover:bg-white'
-                }`}
-              >
-                <FastForward className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Auto-Next {autoNext ? 'On' : 'Off'}</span>
-                <span className="sm:hidden">{autoNext ? 'Auto' : 'Manual'}</span>
-              </button>
-            )}
-            <NarratorControl
-              enabled={narratorOn}
-              voice={narratorVoice}
-              open={voiceMenuOpen}
-              savedClipsCount={savedClipsCount}
-              configured={narratorConfigured}
-              onToggleOpen={() => setVoiceMenuOpen((o) => !o)}
-              onClose={() => setVoiceMenuOpen(false)}
-              onToggleEnabled={toggleNarrator}
-              onSelectVoice={handleSelectVoice}
-            />
-            {!focusMode && (
-              <button
-                type="button"
-                onClick={toggleHaptics}
-                aria-label={hapticsOn ? 'Disable vibration feedback' : 'Enable vibration feedback'}
-                aria-pressed={hapticsOn}
-                title={hapticsOn ? 'Vibration feedback on' : 'Vibration feedback off'}
-                className={`p-2 rounded-xl border-2 transition-colors cursor-pointer ${
-                  hapticsOn
-                    ? 'bg-amber-300/80 border-[#2E2422] text-[#2E2422] shadow-[0_3px_0_#2E2422]'
-                    : 'bg-white/70 border-[#2E2422]/30 text-[#2E2422]/55 hover:bg-white'
-                }`}
-              >
-                <Vibrate className="w-4 h-4" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-label={soundOn ? 'Mute sound' : 'Unmute sound'}
-              aria-pressed={soundOn}
-              title={soundOn ? 'Sound effects on' : 'Sound effects muted'}
-              className={`p-2 rounded-xl border-2 transition-colors cursor-pointer ${
-                soundOn
-                  ? 'bg-white/90 border-[#2E2422] text-[#2E2422] shadow-[0_3px_0_#2E2422]'
-                  : 'bg-white/70 border-[#2E2422]/30 text-[#2E2422]/55 hover:bg-white'
-              }`}
-            >
-              {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-            </button>
-            {onToggleFullscreen && (
-              <button
-                type="button"
-                onClick={onToggleFullscreen}
-                aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
-                aria-pressed={isFullscreen}
-                title={isFullscreen ? 'Exit full screen' : 'Full screen'}
-                className="p-2 rounded-xl border-2 border-[#2E2422] bg-white/90 text-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-white transition-colors cursor-pointer"
-              >
-                {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Main 2-Zone Arena Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
-          {/* Left / Center Primary Quiz Stage */}
-          <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-3 sm:gap-4">
+        {/* Primary Quiz Stage */}
+        <div className="max-w-4xl w-full mx-auto flex flex-col gap-3 sm:gap-4">
             {/* Live Timer Dial + Score Counter Telemetry Bar */}
             <div className="rounded-2xl bg-white/85 border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] px-3 py-2.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-4">
               {/* Real-time CSS conic countdown dial */}
@@ -1651,147 +1485,21 @@ export default function QuizArena({
             )}
           </div>
 
-          {/* Right Sidebar: Live 3D Avatar + Real-Time Scoreboard / Round Tracker */}
-          <aside className="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
-            {/* Compact Reactive 3D Avatar (desktop sidebar so mobile stays focused on answers) */}
-            <div className="hidden lg:block rounded-2xl overflow-hidden border-[3px] border-[#2E2422] bg-[#FFF6FB] shadow-[0_5px_0_0_#2E2422] h-[196px] relative">
-              <Avatar3DCanvas
-                config={avatarConfig}
-                className="w-full h-full"
-                interactive={false}
-                includePedestal
-                autoSpin
-                celebrateKey={avatarCelebrateTrigger}
-                backgroundColor="#FFF6FB"
-              />
-              <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/95 border-2 border-[#2E2422]">
-                <span className="text-xs font-bold text-[#2E2422] truncate">{displayName}</span>
-                {isMultiplayer && myRank > 0 ? (
-                  <span className="text-xs font-mono font-bold text-amber-600 shrink-0">
-                    #{myRank}
-                  </span>
-                ) : (
-                  <span className="text-[11px] font-mono font-bold text-[#2E2422]/70 shrink-0">
-                    {displayCorrect}/{totalAnsweredDisplay}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Live Multiplayer Standings OR Solo Round Scorecard */}
-            <div className="rounded-2xl bg-white/90 border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] p-4 flex-1">
-              {isMultiplayer ? (
-                <>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#2E2422]">
-                      <Users className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Live Standings</span>
-                    </div>
-                    <span className="text-xs font-mono tabular-nums text-[#2E2422]/65">
-                      {players.length} in room
-                    </span>
-                  </div>
-                  <div className="space-y-2 max-h-[340px] overflow-y-auto pr-0.5">
-                    {players.map((p, idx) => {
-                      const answered = p.answeredRound === activeIndex;
-                      const isMe = p.playerId === currentUserId;
-                      return (
-                        <div
-                          key={p.playerId}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-2 transition-colors ${
-                            isMe
-                              ? 'bg-[#FFE45C]/70 border-[#2E2422]'
-                              : 'bg-[#FFF6FB] border-[#2E2422]/12'
-                          }`}
-                        >
-                          <span
-                            className={`w-5 text-xs font-mono font-bold tabular-nums shrink-0 ${
-                              idx === 0
-                                ? 'text-amber-600'
-                                : idx === 1
-                                  ? 'text-[#2E2422]/70'
-                                  : idx === 2
-                                    ? 'text-orange-600'
-                                    : 'text-[#2E2422]/45'
-                            }`}
-                          >
-                            #{idx + 1}
-                          </span>
-                          <AvatarBadge config={p.avatarConfig} size="sm" />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1 text-xs font-bold text-[#2E2422] truncate">
-                              <span className="truncate">{p.displayName}</span>
-                              {p.isHost && <Crown className="w-3 h-3 text-amber-600 shrink-0" />}
-                            </div>
-                            <div className="text-[11px] text-[#2E2422]/60">
-                              {answered ? 'Answered' : 'Thinking'}
-                              {p.streak >= 2 ? ` · ${p.streak} streak` : ''}
-                            </div>
-                          </div>
-                          <div className="font-mono text-xs font-bold tabular-nums text-[#5B2BE0] shrink-0">
-                            {p.score.toLocaleString()}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#2E2422]">
-                      <Trophy className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Round Scorecard</span>
-                    </div>
-                    <span className="text-xs font-mono tabular-nums text-[#2E2422]/65">
-                      {correctCount} / {questions.length}
-                    </span>
-                  </div>
-                  <div className="space-y-1.5 max-h-[280px] overflow-y-auto pr-0.5">
-                    {questions.map((q, idx) => {
-                      const ans = answersByRound[idx];
-                      const isCurrent = idx === activeIndex;
-                      return (
-                        <div
-                          key={q.id}
-                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs border-2 ${
-                            isCurrent
-                              ? 'bg-[#FFE45C]/70 border-[#2E2422] text-[#2E2422]'
-                              : 'bg-[#FFF6FB] border-[#2E2422]/12 text-[#2E2422]/80'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-mono tabular-nums w-5 text-[#2E2422]/50">
-                              {String(idx + 1).padStart(2, '0')}
-                            </span>
-                            <span className="truncate">{q.topic}</span>
-                          </div>
-                          <span
-                            className={`font-mono font-bold tabular-nums shrink-0 ${
-                              ans?.isCorrect
-                                ? 'text-emerald-600'
-                                : ans
-                                  ? 'text-rose-600'
-                                  : isCurrent
-                                    ? 'text-amber-600'
-                                    : 'text-[#2E2422]/35'
-                            }`}
-                          >
-                            {ans ? (ans.isCorrect ? `+${ans.earned}` : '0') : isCurrent ? 'Live' : '—'}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-          </aside>
-        </div>
       </div>
 
-      {/* Floating circular avatar (matches the art style on tablet/mobile) */}
-      <div className="lg:hidden fixed bottom-4 left-4 z-30 w-16 h-16 rounded-full p-[5px] bg-[#FFD84D] border-[3px] border-[#2E2422] shadow-[0_4px_0_0_#2E2422]">
+      {/* Minimal exit button */}
+      <button
+        type="button"
+        onClick={handleExitArena}
+        aria-label="Exit quiz"
+        title="Exit quiz"
+        className="fixed top-3 left-3 z-40 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/90 hover:bg-white text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer"
+      >
+        <LogOut className="w-4 h-4" />
+      </button>
+
+      {/* Floating circular avatar */}
+      <div className="fixed bottom-4 left-4 z-30 w-16 h-16 rounded-full p-[5px] bg-[#FFD84D] border-[3px] border-[#2E2422] shadow-[0_4px_0_0_#2E2422]">
         <AvatarBadge config={avatarConfig} size="lg" className="!w-full !h-full !rounded-full !border-0" />
       </div>
     </div>
