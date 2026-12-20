@@ -6,6 +6,9 @@ import { fetchGlobalLeaderboard } from '@/lib/quizService';
 import type { LeaderboardEntry } from '@/lib/types';
 import { useAuth } from './AuthProvider';
 import AvatarBadge from './AvatarBadge';
+import RankBadge from './RankBadge';
+import RankLadder from './RankLadder';
+import RankProgressCard from './RankProgressCard';
 
 type SortMode = 'score' | 'streak' | 'accuracy' | 'wins';
 
@@ -17,7 +20,7 @@ const SORT_TABS: { id: SortMode; label: string }[] = [
 ];
 
 export default function GlobalLeaderboard() {
-  const { user, signInWithGoogle } = useAuth();
+  const { user, profile, signInWithGoogle } = useAuth();
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +73,8 @@ export default function GlobalLeaderboard() {
   }, [entries, sortBy]);
 
   const top3 = sorted.slice(0, 3);
+  const myEntry = user ? entries.find((entry) => entry.userId === user.uid) : undefined;
+  const myScore = user ? Math.max(profile?.totalScore ?? 0, myEntry?.totalScore ?? 0) : null;
 
   return (
     <div className="max-w-5xl mx-auto md:px-6 md:py-10 bg-white md:bg-transparent">
@@ -81,7 +86,7 @@ export default function GlobalLeaderboard() {
               Leaderboard
             </h1>
             <p className="text-indigo-200 md:text-[#5C5673] mt-0.5 text-xs sm:text-base">
-              Top Bible quiz champions ranked live worldwide.
+              Earn points, climb from Seeker to Champion, and see who leads worldwide.
             </p>
           </div>
 
@@ -120,6 +125,37 @@ export default function GlobalLeaderboard() {
           {error}
         </div>
       )}
+
+      {!loading || entries.length > 0 ? (
+        <div className="px-4 md:px-0 mt-4 md:mt-0 md:mb-6 grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
+          {myScore !== null ? (
+            <RankProgressCard score={myScore} title="Your Rank" />
+          ) : (
+            <div className="rounded-3xl bg-white border border-[#E6E3F2] p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5C5673]">
+                  Your Rank
+                </div>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[#18132B] mt-1">
+                  Your rank grows with every point
+                </h2>
+                <p className="text-sm text-[#5C5673] mt-1.5 leading-relaxed">
+                  Each correct answer adds to your total score. Reach a new score threshold to
+                  advance from Seeker to Champion.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void signInWithGoogle()}
+                className="w-full sm:w-auto sm:self-start px-5 py-2.5 rounded-xl bg-[#5B3CE6] text-white font-semibold text-sm hover:bg-[#4C31C7] transition-colors"
+              >
+                Sign in to start climbing
+              </button>
+            </div>
+          )}
+          <RankLadder score={myScore} />
+        </div>
+      ) : null}
 
       {loading && entries.length === 0 ? (
         <div className="md:rounded-3xl bg-white md:border md:border-[#E6E3F2] p-12 text-center text-[#5C5673] text-sm">
@@ -188,6 +224,14 @@ export default function GlobalLeaderboard() {
                       {player.gamesPlayed} games · {player.accuracy}% acc
                     </div>
                   </div>
+                  <div className="mt-0.5">
+                    <span className="md:hidden">
+                      <RankBadge score={player.totalScore} size="sm" onDark />
+                    </span>
+                    <span className="hidden md:inline-flex">
+                      <RankBadge score={player.totalScore} size="sm" onDark={isFirst} />
+                    </span>
+                  </div>
                   <div
                     className={`font-mono text-sm sm:text-2xl font-bold tabular-nums ${
                       isFirst ? 'text-amber-300' : 'text-white md:text-[#5B3CE6]'
@@ -224,10 +268,11 @@ export default function GlobalLeaderboard() {
                           <span className="ml-1.5 text-xs font-normal text-[#5B3CE6]">(You)</span>
                         )}
                       </div>
-                      <div className="text-[11px] text-[#6E6888] font-mono tabular-nums flex items-center gap-2">
-                        <span>{entry.dailyStreak}d streak</span>
-                        <span>·</span>
-                        <span>{entry.accuracy}% acc</span>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <RankBadge score={entry.totalScore} size="sm" />
+                        <span className="text-[11px] text-[#6E6888] font-mono tabular-nums">
+                          {entry.dailyStreak}d · {entry.accuracy}%
+                        </span>
                       </div>
                     </div>
                     <div className="font-mono text-sm font-bold tabular-nums text-[#18132B] shrink-0">
@@ -243,7 +288,7 @@ export default function GlobalLeaderboard() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[#E6E3F2] text-xs font-semibold text-[#5C5673]">
-                    <th className="py-3.5 px-5 w-16">Rank</th>
+                    <th className="py-3.5 px-5 w-16">Pos.</th>
                     <th className="py-3.5 px-4">Player</th>
                     <th className="py-3.5 px-4 text-right">Total Score</th>
                     <th className="py-3.5 px-4 text-right">Streak</th>
@@ -274,8 +319,11 @@ export default function GlobalLeaderboard() {
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-[#5C5673] font-mono tabular-nums">
-                                Best: {entry.bestScore.toLocaleString()}
+                              <div className="flex flex-wrap items-center gap-2 mt-1">
+                                <RankBadge score={entry.totalScore} size="sm" />
+                                <span className="text-xs text-[#5C5673] font-mono tabular-nums">
+                                  Best: {entry.bestScore.toLocaleString()}
+                                </span>
                               </div>
                             </div>
                           </div>

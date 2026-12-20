@@ -47,9 +47,16 @@ const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
 interface MultiplayerHubProps {
   onGoHome: () => void;
   onViewLeaderboard: () => void;
+  showHeading?: boolean;
+  onActiveRoomChange?: (active: boolean) => void;
 }
 
-export default function MultiplayerHub({ onGoHome, onViewLeaderboard }: MultiplayerHubProps) {
+export default function MultiplayerHub({
+  onGoHome,
+  onViewLeaderboard,
+  showHeading = true,
+  onActiveRoomChange,
+}: MultiplayerHubProps) {
   const { user, profile, avatarConfig, displayName, signInWithGoogle, setProfileState } = useAuth();
 
   // Hub setup form state
@@ -124,6 +131,10 @@ export default function MultiplayerHub({ onGoHome, onViewLeaderboard }: Multipla
 
   const isHost = Boolean(room && user && room.hostId === user.uid);
   const myPlayer = players.find((p) => p.playerId === user?.uid);
+
+  useEffect(() => {
+    onActiveRoomChange?.(activeRoomCode !== null);
+  }, [activeRoomCode, onActiveRoomChange]);
 
   // Save final multiplayer score to profile & global leaderboard once per finished room
   useEffect(() => {
@@ -446,14 +457,16 @@ export default function MultiplayerHub({ onGoHome, onViewLeaderboard }: Multipla
   // --- Create / Join Multiplayer Hub (Full-bleed mobile sections, card layout on desktop) ---
   return (
     <div className="max-w-5xl mx-auto md:px-6 py-5 md:py-8 bg-white md:bg-transparent">
-      <div className="px-4 md:px-0 mb-4 md:mb-6">
-        <h2 className="font-display text-xl sm:text-3xl font-bold text-[#18132B] tracking-tight">
-          Multiplayer Rooms
-        </h2>
-        <p className="text-xs sm:text-sm text-[#5C5673] mt-0.5 md:mt-1">
-          Host a live Bible quiz with friends or join with a 6-character code.
-        </p>
-      </div>
+      {showHeading && (
+        <div className="px-4 md:px-0 mb-4 md:mb-6">
+          <h2 className="font-display text-xl sm:text-3xl font-bold text-[#18132B] tracking-tight">
+            Multiplayer Rooms
+          </h2>
+          <p className="text-xs sm:text-sm text-[#5C5673] mt-0.5 md:mt-1">
+            Host a live Bible quiz with friends or join with a 6-character code.
+          </p>
+        </div>
+      )}
 
       {!user && (
         <div className="mx-4 md:mx-0 rounded-2xl bg-[#F3F0FF] border border-[#D8D0F8] p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

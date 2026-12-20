@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
@@ -35,6 +35,7 @@ import DailyChallengeView from './DailyChallengeView';
 import GlobalLeaderboard from './GlobalLeaderboard';
 import MultiplayerHub from './MultiplayerHub';
 import QuizArena from './QuizArena';
+import RankBadge from './RankBadge';
 import PodiumSummary from './PodiumSummary';
 
 const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
@@ -43,13 +44,14 @@ const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
 });
 
 const NAV_ITEMS: {
-  id: AppView | 'arena';
+  id: AppView | 'arena' | 'multiplayer';
   label: string;
   mobileLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'play', label: 'Play', mobileLabel: 'Play', icon: Home },
   { id: 'arena', label: 'Arena', mobileLabel: 'Arena', icon: Zap },
+  { id: 'multiplayer', label: 'Multiplayer', mobileLabel: 'Rooms', icon: Users },
   { id: 'daily', label: 'Daily', mobileLabel: 'Daily', icon: Calendar },
   { id: 'leaderboard', label: 'Leaderboard', mobileLabel: 'Ranks', icon: Trophy },
   { id: 'character', label: 'Character', mobileLabel: 'Avatar', icon: User },
@@ -88,7 +90,7 @@ interface SoloSummary {
   topic: QuizTopic;
 }
 
-export default function AppShell() {
+export default function AppShell({ initialView = 'play' }: { initialView?: AppView }) {
   const {
     user,
     profile,
@@ -102,9 +104,13 @@ export default function AppShell() {
     clearAuthError,
   } = useAuth();
 
-  const [view, setView] = useState<AppView>('play');
+  const [view, setView] = useState<AppView>(initialView);
   const [soloSession, setSoloSession] = useState<ActiveSoloSession | null>(null);
   const [soloSummary, setSoloSummary] = useState<SoloSummary | null>(null);
+
+  useEffect(() => {
+    setView(initialView);
+  }, [initialView]);
 
   const launchSoloQuiz = (topic: QuizTopic, count = 8) => {
     const questions = selectQuizQuestions(topic, 'mixed', count);
@@ -210,22 +216,33 @@ export default function AppShell() {
           </button>
 
           {/* Zone 2: Desktop Single-line Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-semibold">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-semibold">
             {NAV_ITEMS.map((item) => {
+              const itemId = item.id;
               const active =
-                item.id === 'arena'
-                  ? Boolean(soloSession)
-                  : view === item.id && !soloSession && !soloSummary;
+                itemId === 'multiplayer'
+                  ? false
+                  : itemId === 'arena'
+                    ? Boolean(soloSession)
+                    : view === itemId && !soloSession && !soloSummary;
+              const linkClass = `py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                active
+                  ? 'border-[#5B3CE6] text-[#18132B]'
+                  : 'border-transparent text-[#5C5673] hover:text-[#18132B]'
+              }`;
+              if (itemId === 'multiplayer') {
+                return (
+                  <Link key={itemId} href="/multiplayer" className={linkClass}>
+                    {item.label}
+                  </Link>
+                );
+              }
               return (
                 <button
-                  key={item.id}
+                  key={itemId}
                   type="button"
-                  onClick={() => navigate(item.id)}
-                  className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'border-[#5B3CE6] text-[#18132B]'
-                      : 'border-transparent text-[#5C5673] hover:text-[#18132B]'
-                  }`}
+                  onClick={() => navigate(itemId)}
+                  className={linkClass}
                 >
                   {item.label}
                 </button>
@@ -276,7 +293,7 @@ export default function AppShell() {
       )}
 
       {/* Main Content (bottom padding on mobile so fixed tab bar never covers actions) */}
-      <main className={`flex-1 ${isImmersiveMode ? '' : 'pb-20 md:pb-0'}`}>
+      <main className={`flex-1 ${isImmersiveMode ? '' : 'pb-20 lg:pb-0'}`}>
         {soloSession ? (
           <QuizArena
             modeLabel={soloSession.label}
@@ -353,6 +370,13 @@ export default function AppShell() {
                       <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                       Quick Quiz
                     </button>
+                    <Link
+                      href="/multiplayer"
+                      className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/12 hover:bg-white/20 text-white transition-colors whitespace-nowrap"
+                    >
+                      <Users className="w-4 h-4 text-amber-300" />
+                      Rooms
+                    </Link>
                     <button
                       type="button"
                       onClick={() => navigate('daily')}
@@ -363,10 +387,10 @@ export default function AppShell() {
                     </button>
                     <Link
                       href="/play?topic=All+Topics"
-                      className="col-span-2 sm:col-auto inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/12 hover:bg-white/20 text-white transition-colors whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/12 hover:bg-white/20 text-white transition-colors whitespace-nowrap"
                     >
                       <Maximize className="w-4 h-4 text-amber-300" />
-                      Play Full Screen
+                      Full Screen
                     </Link>
                   </div>
                 </div>
@@ -388,7 +412,9 @@ export default function AppShell() {
                       <div className="font-display font-bold text-white text-sm truncate">
                         {displayName}
                       </div>
-                      <div className="text-[11px] sm:text-xs text-indigo-200/80">Your 3D Explorer</div>
+                      <div className="mt-1">
+                        <RankBadge score={profile?.totalScore ?? 0} size="sm" onDark />
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -534,7 +560,7 @@ export default function AppShell() {
       </main>
 
       {/* Desktop Quiet Footer (hidden on mobile where bottom tab bar anchors the app) */}
-      <footer className="hidden md:block border-t border-[#E6E3F2] bg-white">
+      <footer className="hidden lg:block border-t border-[#E6E3F2] bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5C5673]">
           <span className="font-display font-bold text-[#18132B] text-sm">SelahQuest</span>
           <span>Live Bible Quiz · Multiplayer Rooms · 3D Characters</span>
@@ -545,24 +571,20 @@ export default function AppShell() {
       {!isImmersiveMode && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-[#E6E3F2] pb-safe"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-[#E6E3F2] pb-safe"
         >
-          <div className="grid grid-cols-5 h-16">
+          <div className="grid grid-cols-6 h-16">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
+              const itemId = item.id;
               const active =
-                item.id === 'arena'
-                  ? Boolean(soloSession)
-                  : view === item.id && !soloSession && !soloSummary;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigate(item.id)}
-                  className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-                    active ? 'text-[#5B3CE6]' : 'text-[#6E6888]'
-                  }`}
-                >
+                itemId === 'multiplayer'
+                  ? false
+                  : itemId === 'arena'
+                    ? Boolean(soloSession)
+                    : view === itemId && !soloSession && !soloSummary;
+              const content = (
+                <>
                   <div
                     className={`px-3 py-1 rounded-full transition-colors ${
                       active ? 'bg-[#5B3CE6]/12' : ''
@@ -573,6 +595,29 @@ export default function AppShell() {
                   <span className={`text-[10px] font-semibold leading-none ${active ? 'text-[#5B3CE6]' : 'text-[#6E6888]'}`}>
                     {item.mobileLabel}
                   </span>
+                </>
+              );
+              if (itemId === 'multiplayer') {
+                return (
+                  <Link
+                    key={itemId}
+                    href="/multiplayer"
+                    className="flex flex-col items-center justify-center gap-1 text-[#6E6888] transition-colors hover:text-[#18132B]"
+                  >
+                    {content}
+                  </Link>
+                );
+              }
+              return (
+                <button
+                  key={itemId}
+                  type="button"
+                  onClick={() => navigate(itemId)}
+                  className={`flex flex-col items-center justify-center gap-1 transition-colors ${
+                    active ? 'text-[#5B3CE6]' : 'text-[#6E6888]'
+                  }`}
+                >
+                  {content}
                 </button>
               );
             })}
