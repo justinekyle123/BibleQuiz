@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Calendar,
-  LogOut,
   Play,
   PlusCircle,
   Share2,
@@ -19,6 +18,7 @@ import { useHideOnScroll } from '@/hooks/useHideOnScroll';
 import { useAuth } from './AuthProvider';
 import LanguageSwitcher from './LanguageSwitcher';
 import MultiplayerHub from './MultiplayerHub';
+import NavAvatarMenu from './NavAvatarMenu';
 
 const DESKTOP_LINKS = [
   { href: '/', label: 'Play' },
@@ -60,6 +60,7 @@ export default function MultiplayerPage() {
   const {
     user,
     displayName,
+    avatarConfig,
     signingIn,
     signInWithGoogle,
     logOut,
@@ -107,15 +108,16 @@ export default function MultiplayerPage() {
           <div className="flex items-center gap-2 shrink-0">
             <LanguageSwitcher compact />
             {user ? (
-              <button
-                type="button"
-                onClick={() => void logOut()}
-                title={`Signed in as ${displayName}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-[#F3F1FA] text-[#18132B] hover:bg-[#EAE6F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span className="max-w-[96px] md:max-w-[120px] truncate">{displayName}</span>
-                <LogOut className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#5C5673]" />
-              </button>
+              <NavAvatarMenu
+                displayName={displayName}
+                avatarConfig={avatarConfig}
+                onSignOut={() => void logOut()}
+                items={[
+                  { label: 'Daily Challenge', icon: Calendar, href: '/?view=daily' },
+                  { label: 'Leaderboard', icon: Trophy, href: '/?view=leaderboard' },
+                  { label: 'Character Studio', icon: User, href: '/?view=character' },
+                ]}
+              />
             ) : (
               <button
                 type="button"

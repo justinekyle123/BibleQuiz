@@ -24,7 +24,6 @@ import {
   Palette,
   Pause,
   RotateCcw,
-  Scissors,
   Sparkles,
   Square,
   Target,
@@ -35,7 +34,6 @@ import {
   Volume2,
   VolumeX,
   XCircle,
-  Zap,
 } from 'lucide-react';
 import { calculateQuestionPoints } from '@/lib/questions';
 import { getLocalizedQuestion } from '@/lib/questionTranslations';
@@ -46,7 +44,6 @@ import {
   playClickSound,
   playCorrectSound,
   playLockInSound,
-  playPowerUpSound,
   playRevealDrumrollSound,
   playRevealStingSound,
   playTickSound,
@@ -136,7 +133,6 @@ interface RoundAnswer {
   choiceIdx: number;
   earned: number;
   isCorrect: boolean;
-  doubled: boolean;
   prevStreak: number;
 }
 
@@ -209,16 +205,12 @@ export default function QuizArena({
   const [localIndex, setLocalIndex] = useState(0);
   const [localPhase, setLocalPhase] = useState<'question' | 'reveal'>('question');
   const [answersByRound, setAnswersByRound] = useState<Record<number, RoundAnswer>>({});
-  const [eliminatedByRound, setEliminatedByRound] = useState<Record<number, number[]>>({});
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [timeLeftByRound, setTimeLeftByRound] = useState<Record<number, number>>({});
   const [soundOn, setSoundOn] = useState(true);
   const [hapticsOn, setHapticsOn] = useState(true);
-  const [fiftyFiftyUsed, setFiftyFiftyUsed] = useState(false);
-  const [doublePointsUsed, setDoublePointsUsed] = useState(false);
-  const [doubleActiveRound, setDoubleActiveRound] = useState<number | null>(null);
   const [celebrateKey, setCelebrateKey] = useState(0);
   const [confettiBurst, setConfettiBurst] = useState<{
     key: number;
@@ -396,14 +388,14 @@ export default function QuizArena({
   );
 
   const triggerRoundCelebration = useCallback(
-    (earned: number, newStreak: number, doubled: boolean) => {
+    (earned: number, newStreak: number) => {
       const roundKey = Date.now() + Math.floor(Math.random() * 1000);
       const nextItems: FloatingPopupItem[] = [
         {
           id: `xp-${roundKey}`,
           label: `+${earned.toLocaleString()} XP`,
-          sublabel: doubled ? '2× Power-Up' : xpMultiplier > 1 ? `${xpMultiplier.toFixed(xpMultiplier % 1 === 0 ? 1 : 2)}× Boost` : undefined,
-          tone: doubled ? 'boost' : 'xp',
+          sublabel: xpMultiplier > 1 ? `${xpMultiplier.toFixed(xpMultiplier % 1 === 0 ? 1 : 2)}× Boost` : undefined,
+          tone: 'xp',
         },
       ];
 
@@ -443,11 +435,6 @@ export default function QuizArena({
   const currentAnswer = answersByRound[activeIndex];
   const selectedIndex = currentAnswer ? currentAnswer.choiceIdx : null;
   const lastEarned = currentAnswer ? currentAnswer.earned : 0;
-  const isDoubleActive = doubleActiveRound === activeIndex;
-  const eliminated = useMemo(
-    () => eliminatedByRound[activeIndex] ?? [],
-    [eliminatedByRound, activeIndex],
-  );
   const timeLeft = timeLeftByRound[activeIndex] ?? timePerQuestion;
 
   const submitAnswer = useCallback(
@@ -457,7 +444,7 @@ export default function QuizArena({
       const nextStreak = isCorrect ? streak + 1 : 0;
       const baseEarned = calculateQuestionPoints(isCorrect, timeLeft, timePerQuestion, nextStreak);
       const streakScaled = Math.round(baseEarned * Math.max(1, xpMultiplier));
-      const earned = isCorrect && isDoubleActive ? streakScaled * 2 : streakScaled;
+      const earned = streakScaled;
       const nextScore = score + earned;
       const nextCorrect = correctCount + (isCorrect ? 1 : 0);
 
@@ -467,7 +454,6 @@ export default function QuizArena({
           choiceIdx,
           earned,
           isCorrect,
-          doubled: isDoubleActive,
           prevStreak: streak,
         },
       }));
@@ -490,7 +476,7 @@ export default function QuizArena({
       } else {
         if (isCorrect) {
           setCelebrateKey((k) => k + 1);
-          triggerRoundCelebration(earned, nextStreak, isDoubleActive);
+          triggerRoundCelebration(earned, nextStreak);
         }
         playRevealStingSound();
         if (isCorrect) playCorrectSound(nextStreak);
@@ -506,7 +492,6 @@ export default function QuizArena({
       streak,
       timeLeft,
       timePerQuestion,
-      isDoubleActive,
       xpMultiplier,
       score,
       correctCount,
@@ -671,7 +656,7 @@ export default function QuizArena({
     const tId = window.setTimeout(() => {
       if (currentAnswer?.isCorrect) {
         playCorrectSound(streak);
-        triggerRoundCelebration(currentAnswer.earned, streak, currentAnswer.doubled);
+        triggerRoundCelebration(currentAnswer.earned, streak);
       } else if (!currentAnswer || currentAnswer.choiceIdx === -1) {
         playTimeUpSound();
       } else {
@@ -873,7 +858,7 @@ export default function QuizArena({
     const handleKey = (e: KeyboardEvent) => {
       if (activePhase === 'question' && selectedIndex === null) {
         const idx = ['1', '2', '3', '4'].indexOf(e.key);
-        if (idx >= 0 && !eliminated.includes(idx)) {
+        if (idx >= 0) {
           submitAnswer(idx);
         }
       } else if (activePhase === 'reveal' && (e.key === 'Enter' || e.key === ' ')) {
@@ -893,7 +878,6 @@ export default function QuizArena({
   }, [
     activePhase,
     selectedIndex,
-    eliminated,
     submitAnswer,
     isMultiplayer,
     handleNext,
@@ -901,29 +885,6 @@ export default function QuizArena({
     isHost,
     onHostNext,
   ]);
-
-  const handleFiftyFifty = () => {
-    if (fiftyFiftyUsed || !currentQ || activePhase !== 'question' || selectedIndex !== null) {
-      return;
-    }
-    playPowerUpSound();
-    const wrong = [0, 1, 2, 3].filter((i) => i !== currentQ.correctIndex);
-    wrong.sort(() => Math.random() - 0.5);
-    setEliminatedByRound((prev) => ({
-      ...prev,
-      [activeIndex]: wrong.slice(0, 2),
-    }));
-    setFiftyFiftyUsed(true);
-  };
-
-  const handleDoublePoints = () => {
-    if (doublePointsUsed || !currentQ || activePhase !== 'question' || selectedIndex !== null) {
-      return;
-    }
-    playPowerUpSound();
-    setDoubleActiveRound(activeIndex);
-    setDoublePointsUsed(true);
-  };
 
   const handleCopyRoomCode = () => {
     if (!roomCode) return;
@@ -1272,12 +1233,6 @@ export default function QuizArena({
                   <span>{localizedQ?.topicLabel ?? currentQ.topic}</span>
                   <span aria-hidden="true">·</span>
                   <span className="capitalize">{localizedQ?.difficultyLabel ?? currentQ.difficulty}</span>
-                  {isDoubleActive && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-amber-300 font-semibold">Double points active</span>
-                    </>
-                  )}
                 </div>
 
                 <h2 className="font-display text-xl sm:text-3xl md:text-4xl font-bold text-white leading-snug max-w-3xl mx-auto text-balance">
@@ -1343,37 +1298,6 @@ export default function QuizArena({
                   )}
                 </div>
 
-                {/* Interactive Power-Up Bar */}
-                {activePhase === 'question' && selectedIndex === null && (
-                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      disabled={fiftyFiftyUsed}
-                      onClick={handleFiftyFifty}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 disabled:opacity-35 text-amber-300 border border-white/10 transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap"
-                    >
-                      <Scissors className="w-3.5 h-3.5" />
-                      {fiftyFiftyUsed ? '50/50 Used' : '50/50 Hint'}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={doublePointsUsed}
-                      onClick={handleDoublePoints}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${
-                        isDoubleActive
-                          ? 'bg-amber-400 text-[#18132B] border-amber-300'
-                          : 'bg-white/10 hover:bg-white/20 disabled:opacity-35 text-sky-300 border-white/10'
-                      }`}
-                    >
-                      <Zap className="w-3.5 h-3.5" />
-                      {isDoubleActive
-                        ? '2x Active!'
-                        : doublePointsUsed
-                          ? '2x Used'
-                          : 'Double Points'}
-                    </button>
-                  </div>
-                )}
               </motion.div>
             </AnimatePresence>
 
@@ -1413,7 +1337,6 @@ export default function QuizArena({
               {(localizedQ?.options ?? currentQ.options).map((option, idx) => {
                 const style = ANSWER_STYLES[idx];
                 const ShapeIcon = style.icon;
-                const isEliminated = eliminated.includes(idx);
                 const isSelected = selectedIndex === idx;
                 const isAnswer = idx === currentQ.correctIndex;
                 const revealed = activePhase === 'reveal';
@@ -1426,10 +1349,7 @@ export default function QuizArena({
                   isMultiplayer && answeredCount > 0 ? Math.round((votes / answeredCount) * 100) : 0;
 
                 let visualState = `${style.bg} text-white border-b-4`;
-                if (isEliminated && !revealed) {
-                  visualState =
-                    'bg-white/5 text-white/25 border border-white/10 pointer-events-none opacity-40';
-                } else if (revealed) {
+                if (revealed) {
                   if (isAnswer) {
                     visualState =
                       'bg-emerald-600 text-white border-b-4 border-emerald-800 ring-2 ring-emerald-300 shadow-[0_0_28px_rgba(16,185,129,0.45)]';
@@ -1463,14 +1383,12 @@ export default function QuizArena({
                         : { duration: 0.38 }
                     }
                     whileHover={
-                      !revealed && selectedIndex === null && !isEliminated ? { y: -2 } : undefined
+                      !revealed && selectedIndex === null ? { y: -2 } : undefined
                     }
                     whileTap={
-                      !revealed && selectedIndex === null && !isEliminated
-                        ? { scale: 0.985 }
-                        : undefined
+                      !revealed && selectedIndex === null ? { scale: 0.985 } : undefined
                     }
-                    disabled={revealed || selectedIndex !== null || isEliminated}
+                    disabled={revealed || selectedIndex !== null}
                     onClick={() => submitAnswer(idx)}
                     className={`relative overflow-hidden min-h-[64px] sm:min-h-[104px] rounded-2xl px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-3 sm:gap-4 text-left font-semibold text-sm sm:text-lg transition-colors cursor-pointer disabled:cursor-default ${visualState}`}
                   >
@@ -1668,7 +1586,6 @@ export default function QuizArena({
                         <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                         <span className="text-emerald-700">
                           Correct! +{lastEarned.toLocaleString()} pts
-                          {currentAnswer?.doubled ? ' (2x Bonus)' : ''}
                         </span>
                       </>
                     ) : selectedIndex === -1 ? (

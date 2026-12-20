@@ -12,7 +12,6 @@ import {
   Crown,
   Flame,
   Home,
-  LogOut,
   Maximize,
   Play,
   ScrollText,
@@ -35,6 +34,7 @@ import LanguageSwitcher from './LanguageSwitcher';
 import DailyChallengeView from './DailyChallengeView';
 import GlobalLeaderboard from './GlobalLeaderboard';
 import MultiplayerHub from './MultiplayerHub';
+import NavAvatarMenu from './NavAvatarMenu';
 import QuizArena from './QuizArena';
 import RankBadge from './RankBadge';
 import PodiumSummary from './PodiumSummary';
@@ -262,15 +262,16 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
           <div className="flex items-center gap-2 shrink-0">
             <LanguageSwitcher compact />
             {user ? (
-              <button
-                type="button"
-                onClick={() => void logOut()}
-                title={`Signed in as ${displayName}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-[#F3F1FA] text-[#18132B] hover:bg-[#EAE6F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span className="max-w-[96px] md:max-w-[120px] truncate">{displayName}</span>
-                <LogOut className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#5C5673]" />
-              </button>
+              <NavAvatarMenu
+                displayName={displayName}
+                avatarConfig={avatarConfig}
+                onSignOut={() => void logOut()}
+                items={[
+                  { label: 'Daily Challenge', icon: Calendar, onSelect: () => navigate('daily') },
+                  { label: 'Leaderboard', icon: Trophy, onSelect: () => navigate('leaderboard') },
+                  { label: 'Character Studio', icon: User, onSelect: () => navigate('character') },
+                ]}
+              />
             ) : (
               <button
                 type="button"
