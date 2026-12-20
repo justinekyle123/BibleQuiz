@@ -531,6 +531,23 @@ export default function QuizArena({
     submitAnswer,
   ]);
 
+  // Auto-reveal the answer as soon as the timer reaches zero (solo play).
+  const timeUpRevealedRef = useRef(-1);
+  useEffect(() => {
+    if (isMultiplayer || activePhase !== 'question' || !currentQ) return;
+    if (timeLeft > 0) return;
+    if (timeUpRevealedRef.current === activeIndex) return;
+    timeUpRevealedRef.current = activeIndex;
+    const id = window.setTimeout(() => {
+      if (selectedIndex === null) {
+        submitAnswer(-1);
+      } else {
+        setLocalPhase('reveal');
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [isMultiplayer, activePhase, currentQ, timeLeft, activeIndex, selectedIndex, submitAnswer]);
+
   // Restore saved Auto-Next, sound, haptic, and voice narrator preferences without hydration mismatch
   useEffect(() => {
     let active = true;
@@ -584,7 +601,7 @@ export default function QuizArena({
       return;
     }
 
-    const delayMs = allAnsweredForEffect ? 950 : 1200;
+    const delayMs = allAnsweredForEffect ? 850 : 900;
     const timeout = window.setTimeout(() => {
       if (autoRevealedRoundRef.current !== activeIndex) {
         autoRevealedRoundRef.current = activeIndex;

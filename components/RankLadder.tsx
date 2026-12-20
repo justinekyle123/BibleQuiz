@@ -13,12 +13,12 @@ export default function RankLadder({ score = null, className = '' }: RankLadderP
   const current = hasScore ? getRankProgress(score) : null;
 
   return (
-    <div className={`rounded-3xl bg-white border border-[#E6E3F2] p-4 sm:p-5 ${className}`}>
+    <div className={`rounded-3xl bg-white/95 border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] p-4 sm:p-5 ${className}`}>
       <div className="mb-3">
-        <div className="font-display font-bold text-base sm:text-lg text-[#18132B]">
+        <div className="font-display font-bold text-base sm:text-lg text-[#2E2422]">
           Score Rank Ladder
         </div>
-        <div className="text-xs text-[#5C5673] mt-0.5">
+        <div className="text-xs text-[#2E2422]/70 mt-0.5">
           {current
             ? 'Every point you earn moves your rank forward.'
             : 'Earn points from quizzes and daily challenges to climb.'}
@@ -37,10 +37,10 @@ export default function RankLadder({ score = null, className = '' }: RankLadderP
               title={tier.description}
               className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 ${
                 isCurrent
-                  ? 'bg-[#F3F0FF] border-[#5B3CE6]/45'
+                  ? 'bg-[#FFE9F5] border-[#5B3CE6]/45'
                   : reached
-                    ? 'bg-[#F9F8FD] border-[#E6E3F2]'
-                    : 'bg-white border-[#EFECF7]'
+                    ? 'bg-[#FFF6FB] border-[#2E2422]/20'
+                    : 'bg-white border-[#2E2422]/12'
               }`}
             >
               <div
@@ -56,25 +56,25 @@ export default function RankLadder({ score = null, className = '' }: RankLadderP
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`text-xs font-semibold truncate ${
-                      current && !reached ? 'text-[#7E7896]' : 'text-[#18132B]'
+                      current && !reached ? 'text-[#2E2422]/60' : 'text-[#2E2422]'
                     }`}
                   >
                     {tier.name}
                   </span>
                   {isCurrent && (
-                    <span className="text-[9px] font-bold uppercase tracking-wide text-[#5B3CE6] shrink-0">
+                    <span className="text-[9px] font-bold uppercase tracking-wide text-[#5B2BE0] shrink-0">
                       You
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] font-mono tabular-nums text-[#6E6888]">
+                <div className="text-[10px] font-mono tabular-nums text-[#2E2422]/65">
                   {tier.minScore.toLocaleString()}+ pts
                 </div>
               </div>
               {current && reached && (
                 <Check
                   className={`w-3.5 h-3.5 shrink-0 ${
-                    isCurrent ? 'text-[#5B3CE6]' : 'text-emerald-600'
+                    isCurrent ? 'text-[#5B2BE0]' : 'text-emerald-600'
                   }`}
                 />
               )}

@@ -41,7 +41,7 @@ import PodiumSummary from './PodiumSummary';
 
 const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
   ssr: false,
-  loading: () => <div className="w-full h-full bg-[#1E1742]" />,
+  loading: () => <div className="w-full h-full bg-[#D93A86]" />,
 });
 
 const NAV_ITEMS: {
@@ -205,10 +205,10 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
   const headerHidden = isImmersiveMode || scrolledHidden;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white md:bg-[#F7F6FB] text-[#18132B]">
+    <div className="min-h-screen flex flex-col bg-[linear-gradient(135deg,#FFF6B8_0%,#FFE9C9_35%,#FFD6EC_70%,#F7C6F0_100%)] text-[#2E2422]">
       {/* Slim Native-Feel Top Bar (hides on scroll down and during quiz gameplay) */}
       <header
-        className={`sticky top-0 z-40 h-14 md:h-[72px] bg-white border-b border-[#E6E3F2] transition-transform duration-300 will-change-transform ${
+        className={`sticky top-0 z-40 h-14 md:h-[72px] bg-white/90 backdrop-blur border-b-[3px] border-[#2E2422] transition-transform duration-300 will-change-transform ${
           headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
         }`}
         aria-hidden={headerHidden}
@@ -218,7 +218,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
           <button
             type="button"
             onClick={() => navigate('play')}
-            className="font-display text-lg md:text-xl font-extrabold tracking-tight text-[#5B3CE6] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-display text-lg md:text-xl font-extrabold tracking-tight text-[#5B2BE0] whitespace-nowrap shrink-0 cursor-pointer"
           >
             SelahQuest
           </button>
@@ -235,8 +235,8 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                     : view === itemId && !soloSession && !soloSummary;
               const linkClass = `py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'border-[#5B3CE6] text-[#18132B]'
-                  : 'border-transparent text-[#5C5673] hover:text-[#18132B]'
+                  ? 'border-[#5B3CE6] text-[#2E2422]'
+                  : 'border-transparent text-[#2E2422]/70 hover:text-[#2E2422]'
               }`;
               if (itemId === 'multiplayer') {
                 return (
@@ -277,7 +277,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                 type="button"
                 disabled={signingIn}
                 onClick={() => void signInWithGoogle()}
-                className="px-3.5 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-[#5B3CE6] text-white hover:bg-[#4C31C7] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3.5 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {signingIn ? 'Signing in...' : 'Sign in'}
               </button>
@@ -356,15 +356,15 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
             <section className="max-w-6xl mx-auto md:px-6 md:pt-8 md:pb-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 md:gap-6 items-stretch">
                 {/* Left Hero Copy */}
-                <div className="lg:col-span-7 bg-[#1E1742] text-white md:rounded-3xl md:border md:border-[#2F2566] px-5 py-7 sm:p-10 flex flex-col justify-between gap-6 md:gap-8">
+                <div className="lg:col-span-7 bg-[#D93A86] text-white md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_6px_0_0_#2E2422] px-5 py-7 sm:p-10 flex flex-col justify-between gap-6 md:gap-8">
                   <div className="space-y-3 md:space-y-4">
-                    <div className="text-xs font-medium text-amber-300">
+                    <div className="text-xs font-medium text-[#FFE45C]">
                       Multiplayer rooms · Daily challenge · 3D avatars
                     </div>
                     <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-balance">
                       Play Bible trivia with friends in live 3D rooms
                     </h1>
-                    <p className="text-indigo-200/90 text-sm sm:text-lg max-w-xl leading-relaxed">
+                    <p className="text-white/85 text-sm sm:text-lg max-w-xl leading-relaxed">
                       Customize your 3D character, race through daily Scripture challenges, host
                       multiplayer quiz rooms with instant codes, and climb the global leaderboard.
                     </p>
@@ -373,7 +373,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                   <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
                     <Link
                       href="/modes"
-                      className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base bg-[#5B3CE6] text-white hover:bg-[#4C31C7] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4] transition-colors whitespace-nowrap"
                     >
                       <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
                       Game Modes
@@ -381,7 +381,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                     <button
                       type="button"
                       onClick={() => launchSoloQuiz('All Topics', 8)}
-                      className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base bg-amber-400 text-[#18132B] hover:bg-amber-300 transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#FFE066] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                       Quick Quiz
@@ -390,7 +390,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                       href="/multiplayer"
                       className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/12 hover:bg-white/20 text-white transition-colors whitespace-nowrap"
                     >
-                      <Users className="w-4 h-4 text-amber-300" />
+                      <Users className="w-4 h-4 text-[#FFE45C]" />
                       Rooms
                     </Link>
                     <button
@@ -398,21 +398,21 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                       onClick={() => navigate('daily')}
                       className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/12 hover:bg-white/20 text-white transition-colors whitespace-nowrap cursor-pointer"
                     >
-                      <Calendar className="w-4 h-4 text-amber-300" />
+                      <Calendar className="w-4 h-4 text-[#FFE45C]" />
                       Daily
                     </button>
                     <Link
                       href="/play?topic=All+Topics"
                       className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3.5 rounded-xl font-semibold text-sm bg-white/12 hover:bg-white/20 text-white transition-colors whitespace-nowrap"
                     >
-                      <Maximize className="w-4 h-4 text-amber-300" />
+                      <Maximize className="w-4 h-4 text-[#FFE45C]" />
                       Full Screen
                     </Link>
                   </div>
                 </div>
 
                 {/* Right Live 3D Avatar Preview (edge-to-edge on mobile) */}
-                <div className="lg:col-span-5 md:rounded-3xl overflow-hidden border-b border-[#2F2566] md:border bg-[#161033] relative min-h-[250px] sm:min-h-[320px] flex flex-col">
+                <div className="lg:col-span-5 md:rounded-3xl overflow-hidden border-b-[3px] border-[#2E2422] md:border-[3px] md:border-[#2E2422] md:shadow-[0_6px_0_0_#2E2422] bg-[#FFF6FB] relative min-h-[250px] sm:min-h-[320px] flex flex-col">
                   <div className="flex-1 w-full">
                     <Avatar3DCanvas
                       config={avatarConfig}
@@ -420,10 +420,10 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                       interactive
                       includePedestal
                       autoSpin
-                      backgroundColor="#161033"
+                      backgroundColor="#FFF6FB"
                     />
                   </div>
-                  <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-[#100B26]/92 border border-white/12">
+                  <div className="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-[#8E3A7A]/92 border border-[#2E2422]">
                     <div className="min-w-0">
                       <div className="font-display font-bold text-white text-sm truncate">
                         {displayName}
@@ -435,7 +435,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                     <button
                       type="button"
                       onClick={() => navigate('character')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#5B3CE6] text-white hover:bg-[#4C31C7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Customize
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -445,48 +445,48 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
               </div>
 
               {/* Mobile: Sleek 4-column hairline stat strip | Desktop: 4 balanced stat tiles */}
-              <div className="grid grid-cols-4 md:gap-4 md:mt-6 bg-white md:bg-transparent border-b border-[#E6E3F2] md:border-b-0 divide-x divide-[#EFECF7] md:divide-x-0">
-                <div className="md:bg-white md:rounded-2xl md:border md:border-[#E6E3F2] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
-                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#5C5673]">
+              <div className="grid grid-cols-4 md:gap-4 md:mt-6 bg-transparent border-b border-[#2E2422]/20 md:border-b-0 divide-x divide-[#2E2422]/12 md:divide-x-0">
+                <div className="md:bg-white/95 md:rounded-2xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_4px_0_0_#2E2422] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
+                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#2E2422]/70">
                     <Trophy className="w-3 h-3 md:w-3.5 md:h-3.5 text-amber-500 hidden sm:block" />
                     <span>Score</span>
                   </div>
-                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#18132B] mt-0.5 md:mt-1 truncate">
+                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#2E2422] mt-0.5 md:mt-1 truncate">
                     {(profile?.totalScore ?? 0).toLocaleString()}
                   </div>
                 </div>
 
-                <div className="md:bg-white md:rounded-2xl md:border md:border-[#E6E3F2] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
-                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#5C5673]">
+                <div className="md:bg-white/95 md:rounded-2xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_4px_0_0_#2E2422] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
+                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#2E2422]/70">
                     <Flame className="w-3 h-3 md:w-3.5 md:h-3.5 text-orange-500 hidden sm:block" />
                     <span>Streak</span>
                   </div>
-                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#18132B] mt-0.5 md:mt-1">
+                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#2E2422] mt-0.5 md:mt-1">
                     {profile?.currentStreak ?? 0}d
                     {activeXpMultiplier > 1 && (
-                      <span className="hidden sm:inline text-xs font-semibold text-[#5B3CE6] ml-1.5">
+                      <span className="hidden sm:inline text-xs font-semibold text-[#5B2BE0] ml-1.5">
                         {activeXpMultiplier.toFixed(activeXpMultiplier % 1 === 0 ? 1 : 2)}×
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="md:bg-white md:rounded-2xl md:border md:border-[#E6E3F2] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
-                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#5C5673]">
-                    <Users className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#5B3CE6] hidden sm:block" />
+                <div className="md:bg-white/95 md:rounded-2xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_4px_0_0_#2E2422] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
+                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#2E2422]/70">
+                    <Users className="w-3 h-3 md:w-3.5 md:h-3.5 text-[#5B2BE0] hidden sm:block" />
                     <span>Games</span>
                   </div>
-                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#18132B] mt-0.5 md:mt-1">
+                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#2E2422] mt-0.5 md:mt-1">
                     {profile?.gamesPlayed ?? 0}
                   </div>
                 </div>
 
-                <div className="md:bg-white md:rounded-2xl md:border md:border-[#E6E3F2] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
-                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#5C5673]">
+                <div className="md:bg-white/95 md:rounded-2xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_4px_0_0_#2E2422] px-2 py-3.5 md:px-5 md:py-4 text-center md:text-left">
+                  <div className="flex items-center justify-center md:justify-start gap-1 text-[10px] md:text-xs font-semibold text-[#2E2422]/70">
                     <Crown className="w-3 h-3 md:w-3.5 md:h-3.5 text-emerald-600 hidden sm:block" />
                     <span>Accuracy</span>
                   </div>
-                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#18132B] mt-0.5 md:mt-1">
+                  <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#2E2422] mt-0.5 md:mt-1">
                     {accuracyPct}%
                   </div>
                 </div>
@@ -494,7 +494,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
             </section>
 
             {/* Mobile section divider */}
-            <div className="h-2 bg-[#F2F0F8] md:hidden" />
+            <div className="h-2 bg-[#2E2422]/10 md:hidden" />
 
             {/* Multiplayer Rooms Section */}
             <section id="multiplayer">
@@ -505,21 +505,21 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
             </section>
 
             {/* Mobile section divider */}
-            <div className="h-2 bg-[#F2F0F8] md:hidden" />
+            <div className="h-2 bg-[#2E2422]/10 md:hidden" />
 
             {/* Practice by Topic: Native App List Rows on Mobile, Card Grid on Desktop */}
-            <section className="max-w-5xl mx-auto md:px-6 pt-5 md:pt-2 pb-8 md:pb-16 bg-white md:bg-transparent">
+            <section className="max-w-5xl mx-auto md:px-6 pt-5 md:pt-2 pb-8 md:pb-16 bg-transparent">
               <div className="px-4 md:px-0 mb-3 md:mb-5">
-                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#18132B] tracking-tight">
+                <h2 className="font-display text-xl sm:text-3xl font-bold text-[#2E2422] tracking-tight">
                   Practice by Topic
                 </h2>
-                <p className="text-xs sm:text-sm text-[#5C5673] mt-0.5 md:mt-1">
+                <p className="text-xs sm:text-sm text-[#2E2422]/70 mt-0.5 md:mt-1">
                   Jump into an 8-question solo session with Scripture references.
                 </p>
               </div>
 
               {/* Mobile: Crisp flat native list rows */}
-              <div className="md:hidden divide-y divide-[#EFECF7] border-t border-b border-[#E6E3F2]">
+              <div className="md:hidden divide-y divide-[#2E2422]/12 border-t border-b border-[#2E2422]/20">
                 {QUIZ_TOPICS.map((topic) => {
                   const meta = TOPIC_META[topic];
                   const Icon = meta.icon;
@@ -528,18 +528,18 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                       key={topic}
                       type="button"
                       onClick={() => launchSoloQuiz(topic, 8)}
-                      className="w-full flex items-center gap-3.5 px-4 py-3.5 bg-white active:bg-[#F3F1FA] text-left transition-colors"
+                      className="w-full flex items-center gap-3.5 px-4 py-3.5 bg-white active:bg-[#FFF6FB] text-left transition-colors"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-[#F3F0FF] text-[#5B3CE6] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#FFE9F5] text-[#5B2BE0] flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="font-display font-bold text-[15px] text-[#18132B] truncate">
+                        <div className="font-display font-bold text-[15px] text-[#2E2422] truncate">
                           {topic}
                         </div>
-                        <div className="text-xs text-[#6E6888] truncate">{meta.subtitle}</div>
+                        <div className="text-xs text-[#2E2422]/65 truncate">{meta.subtitle}</div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#9B95B0] shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-[#2E2422]/45 shrink-0" />
                     </button>
                   );
                 })}
@@ -555,16 +555,16 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                       key={topic}
                       type="button"
                       onClick={() => launchSoloQuiz(topic, 8)}
-                      className="group bg-white rounded-2xl border border-[#E6E3F2] hover:border-[#5B3CE6] p-5 text-left transition-colors flex flex-col justify-between gap-4 cursor-pointer"
+                      className="group bg-white rounded-2xl border border-[#2E2422]/20 hover:border-[#5B3CE6] p-5 text-left transition-colors flex flex-col justify-between gap-4 cursor-pointer"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-[#F3F0FF] text-[#5B3CE6] group-hover:bg-[#5B3CE6] group-hover:text-white transition-colors flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-[#FFE9F5] text-[#5B2BE0] group-hover:bg-[#5B2BE0] group-hover:text-white transition-colors flex items-center justify-center">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
-                        <div className="font-display font-bold text-base text-[#18132B]">
+                        <div className="font-display font-bold text-base text-[#2E2422]">
                           {topic}
                         </div>
-                        <div className="text-xs text-[#5C5673] mt-0.5">{meta.subtitle}</div>
+                        <div className="text-xs text-[#2E2422]/70 mt-0.5">{meta.subtitle}</div>
                       </div>
                     </button>
                   );
@@ -577,9 +577,9 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
 
       {/* Desktop Quiet Footer (hidden on mobile and during play) */}
       {!isImmersiveMode && (
-        <footer className="hidden lg:block border-t border-[#E6E3F2] bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5C5673]">
-            <span className="font-display font-bold text-[#18132B] text-sm">SelahQuest</span>
+        <footer className="hidden lg:block border-t border-[#2E2422]/20 bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#2E2422]/70">
+            <span className="font-display font-bold text-[#2E2422] text-sm">SelahQuest</span>
             <span>Live Bible Quiz · Multiplayer Rooms · 3D Characters</span>
           </div>
         </footer>
@@ -589,7 +589,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
       {!isImmersiveMode && (
         <nav
           aria-label="Mobile navigation"
-          className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-[#E6E3F2] pb-safe"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t-[3px] border-[#2E2422] pb-safe"
         >
           <div className="grid grid-cols-6 h-16">
             {NAV_ITEMS.map((item) => {
@@ -605,12 +605,12 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                 <>
                   <div
                     className={`px-3 py-1 rounded-full transition-colors ${
-                      active ? 'bg-[#5B3CE6]/12' : ''
+                      active ? 'bg-[#5B2BE0]/12' : ''
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span className={`text-[10px] font-semibold leading-none ${active ? 'text-[#5B3CE6]' : 'text-[#6E6888]'}`}>
+                  <span className={`text-[10px] font-semibold leading-none ${active ? 'text-[#5B2BE0]' : 'text-[#2E2422]/65'}`}>
                     {item.mobileLabel}
                   </span>
                 </>
@@ -620,7 +620,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                   <Link
                     key={itemId}
                     href="/multiplayer"
-                    className="flex flex-col items-center justify-center gap-1 text-[#6E6888] transition-colors hover:text-[#18132B]"
+                    className="flex flex-col items-center justify-center gap-1 text-[#2E2422]/65 transition-colors hover:text-[#2E2422]"
                   >
                     {content}
                   </Link>
@@ -632,7 +632,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                   type="button"
                   onClick={() => navigate(itemId)}
                   className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-                    active ? 'text-[#5B3CE6]' : 'text-[#6E6888]'
+                    active ? 'text-[#5B2BE0]' : 'text-[#2E2422]/65'
                   }`}
                 >
                   {content}

@@ -250,7 +250,7 @@ export default function DailyStreakCalendar({
   ).length;
 
   return (
-    <section className="space-y-0 md:space-y-6 bg-white md:bg-transparent">
+    <section className="space-y-0 md:space-y-6 bg-transparent">
       <ConfettiCanvas
         triggerKey={confettiBurst.key}
         variant={confettiBurst.variant}
@@ -266,34 +266,34 @@ export default function DailyStreakCalendar({
             exit={{ opacity: 0, y: -8 }}
             className="mx-4 mt-4 md:mx-0 md:mt-0 rounded-2xl bg-emerald-600 text-white px-4 py-3 text-sm font-semibold flex items-center gap-2.5 shadow-sm"
           >
-            <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+            <Sparkles className="w-4 h-4 text-[#FFE45C] shrink-0" />
             <span className="flex-1">{justClaimedMsg}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
       {/* Top Multiplier + Daily Check-In Strip */}
-      <div className="md:bg-white md:rounded-3xl md:border md:border-[#E6E3F2] px-5 py-5 md:p-6 border-b border-[#EFECF7]">
+      <div className="md:bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-5 py-5 md:p-6 border-b border-[#2E2422]/12">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5B3CE6]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5B2BE0]">
                 <Flame className="w-3.5 h-3.5 text-amber-500" />
                 Streak Calendar &amp; Rewards
               </span>
               {claimableCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-[#18132B]">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422]">
                   {claimableCount} to claim
                 </span>
               )}
             </div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#18132B]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#2E2422]">
               Keep the flame lit for XP boosts &amp; 3D gear
             </h2>
-            <p className="text-xs sm:text-sm text-[#5C5673]">
-              Active tier: <span className="font-semibold text-[#18132B]">{tierLabel}</span>{' '}
+            <p className="text-xs sm:text-sm text-[#2E2422]/70">
+              Active tier: <span className="font-semibold text-[#2E2422]">{tierLabel}</span>{' '}
               <span aria-hidden="true">·</span>{' '}
-              <span className="font-mono font-bold text-[#5B3CE6]">{multiplier.toFixed(2)}× XP</span>{' '}
+              <span className="font-mono font-bold text-[#5B2BE0]">{multiplier.toFixed(2)}× XP</span>{' '}
               {nextTier
                 ? `(${nextTier.daysRemaining}d to ${nextTier.multiplier.toFixed(2)}×)`
                 : '(Max multiplier unlocked!)'}
@@ -307,7 +307,7 @@ export default function DailyStreakCalendar({
             className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-display font-bold text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default ${
               checkedInToday
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-[#5B3CE6] text-white hover:bg-[#4C31C7]'
+                : 'bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4]'
             }`}
           >
             {checkedInToday ? (
@@ -317,7 +317,7 @@ export default function DailyStreakCalendar({
               </>
             ) : (
               <>
-                <Gift className="w-4 h-4 text-amber-300" />
+                <Gift className="w-4 h-4 text-[#FFE45C]" />
                 Claim Daily Check-In (+{DAILY_CHECK_IN_XP} XP)
               </>
             )}
@@ -325,13 +325,13 @@ export default function DailyStreakCalendar({
         </div>
 
         {/* Live XP Multiplier Tier Progress */}
-        <div className="mt-5 pt-4 border-t border-[#EFECF7]">
+        <div className="mt-5 pt-4 border-t border-[#2E2422]/12">
           <div className="flex items-center justify-between text-xs mb-2">
-            <span className="font-semibold text-[#4A455E] inline-flex items-center gap-1.5">
+            <span className="font-semibold text-[#2E2422]/80 inline-flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
               XP Multiplier Track
             </span>
-            <span className="font-mono font-bold tabular-nums text-[#5B3CE6]">
+            <span className="font-mono font-bold tabular-nums text-[#5B2BE0]">
               {effectiveStreak}d {nextTier ? `/ ${nextTier.minDays}d` : '· Max Tier'}
             </span>
           </div>
@@ -340,7 +340,7 @@ export default function DailyStreakCalendar({
               initial={{ width: 0 }}
               animate={{ width: `${tierProgressPct}%` }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full bg-[#5B3CE6]"
+              className="h-full bg-[#5B2BE0]"
             />
           </div>
           <div className="grid grid-cols-5 gap-1 mt-2.5">
@@ -351,8 +351,8 @@ export default function DailyStreakCalendar({
                   key={tier.minDays}
                   className={`text-center px-1 py-1.5 rounded-lg text-[10px] sm:text-xs font-mono transition-colors ${
                     reached
-                      ? 'bg-[#5B3CE6]/10 text-[#4227BD] font-bold'
-                      : 'bg-[#F7F6FB] text-[#7E7896]'
+                      ? 'bg-[#5B2BE0]/10 text-[#4227BD] font-bold'
+                      : 'bg-[#FFF6FB] text-[#2E2422]/60'
                   }`}
                 >
                   <div>{tier.multiplier.toFixed(tier.multiplier % 1 === 0 ? 1 : 2)}×</div>
@@ -364,25 +364,25 @@ export default function DailyStreakCalendar({
         </div>
       </div>
 
-      <div className="h-2 bg-[#F2F0F8] md:hidden" />
+      <div className="h-2 bg-[#2E2422]/10 md:hidden" />
 
       {/* Main 2-Column Area: Monthly Calendar + Claimable Reward Track */}
       <div className="grid grid-cols-1 lg:grid-cols-12 md:gap-6 items-start">
         {/* Monthly Calendar Grid */}
-        <div className="lg:col-span-5 md:bg-white md:rounded-3xl md:border md:border-[#E6E3F2] px-5 py-5 md:p-6 border-b border-[#EFECF7]">
+        <div className="lg:col-span-5 md:bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-5 py-5 md:p-6 border-b border-[#2E2422]/12">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#5B3CE6]" />
-              <h3 className="font-display font-bold text-base text-[#18132B]">
+              <Calendar className="w-4 h-4 text-[#5B2BE0]" />
+              <h3 className="font-display font-bold text-base text-[#2E2422]">
                 {monthData.monthLabel}
               </h3>
             </div>
-            <span className="text-[11px] font-mono text-[#6E6888]">UTC</span>
+            <span className="text-[11px] font-mono text-[#2E2422]/65">UTC</span>
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center mb-1.5">
             {WEEKDAY_LABELS.map((w, idx) => (
-              <div key={idx} className="text-[11px] font-semibold text-[#7E7896] py-1">
+              <div key={idx} className="text-[11px] font-semibold text-[#2E2422]/60 py-1">
                 {w}
               </div>
             ))}
@@ -390,15 +390,15 @@ export default function DailyStreakCalendar({
 
           <div className="grid grid-cols-7 gap-1.5">
             {monthData.days.map((day) => {
-              let cellClass = 'bg-[#F7F6FB] text-[#5C5673]';
+              let cellClass = 'bg-[#FFF6FB] text-[#2E2422]/70';
               if (!day.inMonth) {
                 cellClass = 'bg-transparent text-[#C5C0D6]';
               } else if (day.isCompleted) {
                 cellClass = 'bg-emerald-500 text-white font-bold';
               } else if (day.isToday) {
-                cellClass = 'bg-amber-400/20 text-[#18132B] font-bold ring-2 ring-amber-400';
+                cellClass = 'bg-[#FFD84D]/20 text-[#2E2422] font-bold ring-2 ring-amber-400';
               } else if (day.isMilestoneDay) {
-                cellClass = 'bg-[#5B3CE6]/10 text-[#4227BD] font-semibold ring-1 ring-[#5B3CE6]/30';
+                cellClass = 'bg-[#5B2BE0]/10 text-[#4227BD] font-semibold ring-1 ring-[#5B3CE6]/30';
               }
 
               return (
@@ -425,13 +425,13 @@ export default function DailyStreakCalendar({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-4 pt-3.5 border-t border-[#EFECF7] text-[11px] text-[#5C5673]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-4 pt-3.5 border-t border-[#2E2422]/12 text-[11px] text-[#2E2422]/70">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
               Played
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-amber-400/40 ring-1 ring-amber-400" />
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#FFD84D]/40 ring-1 ring-amber-400" />
               Today
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -441,25 +441,25 @@ export default function DailyStreakCalendar({
           </div>
         </div>
 
-        <div className="h-2 bg-[#F2F0F8] md:hidden" />
+        <div className="h-2 bg-[#2E2422]/10 md:hidden" />
 
         {/* Claimable Milestone Rewards Track */}
-        <div className="lg:col-span-7 md:bg-white md:rounded-3xl md:border md:border-[#E6E3F2] px-5 py-5 md:p-6">
+        <div className="lg:col-span-7 md:bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-5 py-5 md:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 className="font-display font-bold text-base text-[#18132B]">
+              <h3 className="font-display font-bold text-base text-[#2E2422]">
                 Streak Milestone Chests
               </h3>
-              <p className="text-xs text-[#6E6888] mt-0.5">
+              <p className="text-xs text-[#2E2422]/65 mt-0.5">
                 Reach consecutive Daily Challenge days to claim bonus XP &amp; exclusive 3D items.
               </p>
             </div>
-            <span className="text-xs font-mono font-bold tabular-nums text-[#5B3CE6] shrink-0">
+            <span className="text-xs font-mono font-bold tabular-nums text-[#5B2BE0] shrink-0">
               Best: {effectiveBest}d
             </span>
           </div>
 
-          <div className="divide-y divide-[#EFECF7] md:divide-y-0 md:space-y-2.5">
+          <div className="divide-y divide-[#2E2422]/12 md:divide-y-0 md:space-y-2.5">
             {STREAK_MILESTONES.map((m) => {
               const unlocked = effectiveBest >= m.day;
               const claimed = calState.claimedMilestoneIds.includes(m.id);
@@ -472,8 +472,8 @@ export default function DailyStreakCalendar({
                     isClaimable
                       ? 'md:bg-amber-50/70 md:border-amber-300'
                       : claimed
-                        ? 'md:bg-[#F7F6FB] md:border-[#E6E3F2]'
-                        : 'md:bg-white md:border-[#E6E3F2]'
+                        ? 'md:bg-[#FFF6FB] md:border-[#2E2422]/20'
+                        : 'md:bg-white md:border-[#2E2422]/20'
                   }`}
                 >
                   <div
@@ -481,8 +481,8 @@ export default function DailyStreakCalendar({
                       claimed
                         ? 'bg-emerald-500 text-white'
                         : isClaimable
-                          ? 'bg-amber-400 text-[#18132B]'
-                          : 'bg-[#F3F1FA] text-[#5C5673]'
+                          ? 'bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422]'
+                          : 'bg-[#FFF6FB] text-[#2E2422]/70'
                     }`}
                   >
                     <span className="text-[10px] leading-none uppercase font-sans font-semibold opacity-85">
@@ -493,10 +493,10 @@ export default function DailyStreakCalendar({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="font-display font-bold text-sm text-[#18132B]">
+                      <span className="font-display font-bold text-sm text-[#2E2422]">
                         {m.title}
                       </span>
-                      <span className="text-xs font-mono font-bold text-[#5B3CE6]">
+                      <span className="text-xs font-mono font-bold text-[#5B2BE0]">
                         +{m.xpBonus.toLocaleString()} XP
                       </span>
                       {m.multiplier > 1 && (
@@ -506,12 +506,12 @@ export default function DailyStreakCalendar({
                       )}
                     </div>
                     {m.cosmetic ? (
-                      <div className="text-xs text-[#5C5673] mt-0.5 flex items-center gap-1.5">
+                      <div className="text-xs text-[#2E2422]/70 mt-0.5 flex items-center gap-1.5">
                         <CosmeticIcon unlock={m.cosmetic} className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                         <span className="truncate">Unlocks {m.cosmetic.label}</span>
                       </div>
                     ) : (
-                      <div className="text-xs text-[#6E6888] mt-0.5">
+                      <div className="text-xs text-[#2E2422]/65 mt-0.5">
                         Consecutive day bonus chest
                       </div>
                     )}
@@ -528,12 +528,12 @@ export default function DailyStreakCalendar({
                         type="button"
                         disabled={claimingId === m.id}
                         onClick={() => void handleClaimMilestone(m)}
-                        className="px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-amber-400 text-[#18132B] hover:bg-amber-300 transition-colors whitespace-nowrap cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl text-xs font-display font-bold bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#FFE066] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         {claimingId === m.id ? 'Claiming...' : 'Claim'}
                       </button>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-mono font-medium text-[#7E7896]">
+                      <span className="inline-flex items-center gap-1 text-xs font-mono font-medium text-[#2E2422]/60">
                         <Lock className="w-3.5 h-3.5" />
                         {effectiveBest}/{m.day}d
                       </span>
@@ -546,16 +546,16 @@ export default function DailyStreakCalendar({
         </div>
       </div>
 
-      <div className="h-2 bg-[#F2F0F8] md:hidden" />
+      <div className="h-2 bg-[#2E2422]/10 md:hidden" />
 
       {/* Special 3D Cosmetic Unlocks Showcase */}
-      <div className="md:bg-white md:rounded-3xl md:border md:border-[#E6E3F2] px-5 py-5 md:p-6">
+      <div className="md:bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-5 py-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="font-display font-bold text-base text-[#18132B]">
+            <h3 className="font-display font-bold text-base text-[#2E2422]">
               Streak-Exclusive 3D Cosmetics
             </h3>
-            <p className="text-xs text-[#6E6888] mt-0.5">
+            <p className="text-xs text-[#2E2422]/65 mt-0.5">
               Once unlocked, these items remain permanently available in your 3D Character Studio.
             </p>
           </div>
@@ -563,7 +563,7 @@ export default function DailyStreakCalendar({
             <button
               type="button"
               onClick={onOpenCharacterStudio}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#5B3CE6] hover:text-[#4227BD] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#5B2BE0] hover:text-[#4227BD] whitespace-nowrap cursor-pointer"
             >
               Open 3D Studio
               <ArrowRight className="w-3.5 h-3.5" />
@@ -581,31 +581,31 @@ export default function DailyStreakCalendar({
                 key={`${item.category}:${item.id}`}
                 className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 ${
                   unlocked
-                    ? 'bg-[#F7F6FB] border-[#5B3CE6]/30'
-                    : 'bg-[#FAF9FD] border-[#E6E3F2]'
+                    ? 'bg-[#FFF6FB] border-[#5B3CE6]/30'
+                    : 'bg-[#FAF9FD] border-[#2E2422]/20'
                 }`}
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                        unlocked ? 'bg-[#5B3CE6] text-amber-300' : 'bg-[#EAE6F7] text-[#7E7896]'
+                        unlocked ? 'bg-[#5B2BE0] text-[#FFE45C]' : 'bg-[#FFE9F5] text-[#2E2422]/60'
                       }`}
                     >
                       <CosmeticIcon unlock={item} className="w-4 h-4" />
                     </div>
                     <span
                       className={`text-[11px] font-mono font-bold ${
-                        unlocked ? 'text-emerald-700' : 'text-[#7E7896]'
+                        unlocked ? 'text-emerald-700' : 'text-[#2E2422]/60'
                       }`}
                     >
                       {unlocked ? 'Unlocked' : `${item.requiredDays}d streak`}
                     </span>
                   </div>
-                  <div className="font-display font-bold text-sm text-[#18132B] pt-1">
+                  <div className="font-display font-bold text-sm text-[#2E2422] pt-1">
                     {item.label}
                   </div>
-                  <p className="text-xs text-[#6E6888] leading-snug">{item.description}</p>
+                  <p className="text-xs text-[#2E2422]/65 leading-snug">{item.description}</p>
                 </div>
 
                 {unlocked ? (
@@ -615,13 +615,13 @@ export default function DailyStreakCalendar({
                     className={`w-full py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                       equipped || justEquipped
                         ? 'bg-emerald-600 text-white'
-                        : 'bg-[#5B3CE6] text-white hover:bg-[#4C31C7]'
+                        : 'bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4]'
                     }`}
                   >
                     {equipped || justEquipped ? 'Equipped!' : 'Equip on 3D Avatar'}
                   </button>
                 ) : (
-                  <div className="flex items-center justify-between text-[11px] font-mono text-[#7E7896]">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-[#2E2422]/60">
                     <span className="inline-flex items-center gap-1">
                       <Lock className="w-3 h-3" />
                       Locked

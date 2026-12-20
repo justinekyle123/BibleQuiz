@@ -21,12 +21,12 @@ export default function RankProgressCard({
   const Icon = getRankIcon(tier.id);
   const isDark = tone === 'dark';
   const accentColor = isDark ? tier.lightColor : tier.color;
-  const mutedText = isDark ? 'text-indigo-200' : 'text-[#5C5673]';
+  const mutedText = isDark ? 'text-white/85' : 'text-[#2E2422]/70';
 
   return (
     <div
       className={`rounded-3xl border p-5 sm:p-6 ${
-        isDark ? 'bg-[#241C4A] border-white/12 text-white' : 'bg-white border-[#E6E3F2] text-[#18132B]'
+        isDark ? 'bg-[#D93A86] border-[#2E2422] text-white' : 'bg-white border-[#2E2422]/20 text-[#2E2422]'
       } ${className}`}
     >
       <div className="flex items-start justify-between gap-4">

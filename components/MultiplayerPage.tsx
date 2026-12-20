@@ -70,9 +70,9 @@ export default function MultiplayerPage() {
   const headerHidden = inRoom || scrolledHidden;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white lg:bg-[#F7F6FB] text-[#18132B]">
+    <div className="min-h-screen flex flex-col bg-[linear-gradient(135deg,#FFF6B8_0%,#FFE9C9_35%,#FFD6EC_70%,#F7C6F0_100%)] text-[#2E2422]">
       <header
-        className={`sticky top-0 z-40 h-14 md:h-[72px] bg-white border-b border-[#E6E3F2] transition-transform duration-300 will-change-transform ${
+        className={`sticky top-0 z-40 h-14 md:h-[72px] bg-white/90 backdrop-blur border-b-[3px] border-[#2E2422] transition-transform duration-300 will-change-transform ${
           headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
         }`}
         aria-hidden={headerHidden}
@@ -80,7 +80,7 @@ export default function MultiplayerPage() {
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="font-display text-lg md:text-xl font-extrabold tracking-tight text-[#5B3CE6] whitespace-nowrap shrink-0"
+            className="font-display text-lg md:text-xl font-extrabold tracking-tight text-[#5B2BE0] whitespace-nowrap shrink-0"
           >
             SelahQuest
           </Link>
@@ -96,8 +96,8 @@ export default function MultiplayerPage() {
                 aria-current={link.active ? 'page' : undefined}
                 className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   link.active
-                    ? 'border-[#5B3CE6] text-[#18132B]'
-                    : 'border-transparent text-[#5C5673] hover:text-[#18132B]'
+                    ? 'border-[#5B3CE6] text-[#2E2422]'
+                    : 'border-transparent text-[#2E2422]/70 hover:text-[#2E2422]'
                 }`}
               >
                 {link.label}
@@ -123,7 +123,7 @@ export default function MultiplayerPage() {
                 type="button"
                 disabled={signingIn}
                 onClick={() => void signInWithGoogle()}
-                className="px-3.5 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-[#5B3CE6] text-white hover:bg-[#4C31C7] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3.5 py-1.5 md:px-4 md:py-2 rounded-xl text-xs md:text-sm font-semibold bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {signingIn ? 'Signing in...' : 'Sign in'}
               </button>
@@ -135,20 +135,20 @@ export default function MultiplayerPage() {
       <main className={`flex-1 ${inRoom ? '' : 'pb-20 lg:pb-0'}`}>
         {!inRoom && (
           <section className="max-w-6xl mx-auto lg:px-6 lg:pt-6">
-            <div className="relative overflow-hidden bg-[#1E1742] text-white md:rounded-3xl md:border md:border-[#2F2566] px-5 py-6 sm:py-8 lg:p-9">
+            <div className="relative overflow-hidden bg-[#D93A86] text-white md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_6px_0_0_#2E2422] px-5 py-6 sm:py-8 lg:p-9">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-[#5B3CE6]/35 blur-3xl"
+                className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-[#5B2BE0]/35 blur-3xl"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 left-1/3 w-56 h-56 rounded-full bg-amber-400/10 blur-3xl"
+                className="pointer-events-none absolute -bottom-24 left-1/3 w-56 h-56 rounded-full bg-[#FFD84D]/10 blur-3xl"
               />
 
               <div className="relative">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-200 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/85 hover:text-white transition-colors"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Back to Home
@@ -156,7 +156,7 @@ export default function MultiplayerPage() {
 
                 <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center mt-5">
                   <div className="lg:col-span-7">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/25 text-amber-300 text-[11px] sm:text-xs font-semibold">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFD84D]/15 border border-amber-300/25 text-[#FFE45C] text-[11px] sm:text-xs font-semibold">
                       <span className="relative flex h-2 w-2">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -167,29 +167,29 @@ export default function MultiplayerPage() {
                     <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] mt-3 text-balance">
                       Multiplayer Rooms
                     </h1>
-                    <p className="text-indigo-200/90 text-sm sm:text-base leading-relaxed mt-3 max-w-xl">
+                    <p className="text-white/85 text-sm sm:text-base leading-relaxed mt-3 max-w-xl">
                       Host a live Bible quiz, share a 6-character code, and race your friends to
                       the top of the podium.
                     </p>
 
-                    <div className="flex flex-wrap gap-x-5 gap-y-2 mt-5 text-xs sm:text-sm text-indigo-200">
+                    <div className="flex flex-wrap gap-x-5 gap-y-2 mt-5 text-xs sm:text-sm text-white/85">
                       <span className="inline-flex items-center gap-1.5">
-                        <Users className="w-4 h-4 text-amber-300" />
+                        <Users className="w-4 h-4 text-[#FFE45C]" />
                         Up to 30 players
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Zap className="w-4 h-4 text-amber-300" />
+                        <Zap className="w-4 h-4 text-[#FFE45C]" />
                         15–30 second rounds
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Trophy className="w-4 h-4 text-amber-300" />
+                        <Trophy className="w-4 h-4 text-[#FFE45C]" />
                         Live scoreboard
                       </span>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5 rounded-2xl bg-white/[0.06] border border-white/10 p-4 sm:p-5">
-                    <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-amber-300 mb-3">
+                  <div className="lg:col-span-5 rounded-2xl bg-white/[0.06] border border-[#2E2422] p-4 sm:p-5">
+                    <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-[#FFE45C] mb-3">
                       How it works
                     </div>
                     <ol className="space-y-3">
@@ -197,15 +197,15 @@ export default function MultiplayerPage() {
                         const Icon = step.icon;
                         return (
                           <li key={step.title} className="flex items-start gap-3">
-                            <div className="relative w-8 h-8 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center shrink-0">
+                            <div className="relative w-8 h-8 rounded-xl bg-white/10 text-[#FFE45C] flex items-center justify-center shrink-0">
                               <Icon className="w-4 h-4" />
-                              <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-amber-400 text-[#18132B] text-[10px] font-mono font-bold flex items-center justify-center">
+                              <span className="absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] text-[10px] font-mono font-bold flex items-center justify-center">
                                 {index + 1}
                               </span>
                             </div>
                             <div className="min-w-0">
                               <div className="text-sm font-semibold text-white">{step.title}</div>
-                              <div className="text-xs text-indigo-200/80 leading-relaxed">
+                              <div className="text-xs text-white/80 leading-relaxed">
                                 {step.text}
                               </div>
                             </div>
@@ -229,9 +229,9 @@ export default function MultiplayerPage() {
       </main>
 
       {!inRoom && (
-        <footer className="hidden lg:block border-t border-[#E6E3F2] bg-white">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between gap-3 text-xs text-[#5C5673]">
-            <Link href="/" className="font-display font-bold text-[#18132B] text-sm">
+        <footer className="hidden lg:block border-t border-[#2E2422]/20 bg-white">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between gap-3 text-xs text-[#2E2422]/70">
+            <Link href="/" className="font-display font-bold text-[#2E2422] text-sm">
               SelahQuest
             </Link>
             <span>Multiplayer Rooms · Live Bible Quiz</span>
@@ -242,7 +242,7 @@ export default function MultiplayerPage() {
       {!inRoom && (
         <nav
           aria-label="Mobile navigation"
-          className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-[#E6E3F2] pb-safe"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t-[3px] border-[#2E2422] pb-safe"
         >
           <div className="grid grid-cols-5 h-16">
             {MOBILE_LINKS.map((item) => {
@@ -253,19 +253,19 @@ export default function MultiplayerPage() {
                   href={item.href}
                   aria-current={item.active ? 'page' : undefined}
                   className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-                    item.active ? 'text-[#5B3CE6]' : 'text-[#6E6888]'
+                    item.active ? 'text-[#5B2BE0]' : 'text-[#2E2422]/65'
                   }`}
                 >
                   <div
                     className={`px-3 py-1 rounded-full transition-colors ${
-                      item.active ? 'bg-[#5B3CE6]/12' : ''
+                      item.active ? 'bg-[#5B2BE0]/12' : ''
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
                   <span
                     className={`text-[10px] font-semibold leading-none ${
-                      item.active ? 'text-[#5B3CE6]' : 'text-[#6E6888]'
+                      item.active ? 'text-[#5B2BE0]' : 'text-[#2E2422]/65'
                     }`}
                   >
                     {item.label}

@@ -70,7 +70,7 @@ import { useAuth } from './AuthProvider';
 const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-[#1E1742] text-indigo-200 text-sm">
+    <div className="w-full h-full flex items-center justify-center bg-[#D93A86] text-white/85 text-sm">
       Loading 3D studio...
     </div>
   ),
@@ -188,8 +188,8 @@ function SwatchRow({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 mb-2.5">
-        <span className="text-xs font-semibold text-[#5C5673]">{label}</span>
-        {activeLabel && <span className="text-xs text-[#7E7896]">{activeLabel}</span>}
+        <span className="text-xs font-semibold text-[#2E2422]/70">{label}</span>
+        {activeLabel && <span className="text-xs text-[#2E2422]/60">{activeLabel}</span>}
       </div>
       <div className="flex flex-wrap gap-2.5">
         {items.map((item) => {
@@ -224,9 +224,9 @@ function SwatchRow({
               style={{ backgroundColor: item.value }}
             >
               {locked ? (
-                <Lock className={`w-3.5 h-3.5 ${isLight ? 'text-[#18132B]' : 'text-white'}`} />
+                <Lock className={`w-3.5 h-3.5 ${isLight ? 'text-[#2E2422]' : 'text-white'}`} />
               ) : active ? (
-                <Check className={`w-4 h-4 ${isLight ? 'text-[#18132B]' : 'text-white'}`} />
+                <Check className={`w-4 h-4 ${isLight ? 'text-[#2E2422]' : 'text-white'}`} />
               ) : lockReq ? (
                 <Sparkles className="w-3 h-3 text-white/90" />
               ) : null}
@@ -263,7 +263,7 @@ function OptionCardGrid<T extends string>({
 }) {
   return (
     <div>
-      <div className="text-xs font-semibold text-[#5C5673] mb-2.5">{label}</div>
+      <div className="text-xs font-semibold text-[#2E2422]/70 mb-2.5">{label}</div>
       <div className={`grid ${columns} gap-2`}>
         {items.map((item) => {
           const active = activeId === item.id;
@@ -284,10 +284,10 @@ function OptionCardGrid<T extends string>({
               }}
               className={`px-3 py-2.5 rounded-xl border text-left transition-colors ${
                 active
-                  ? 'bg-[#5B3CE6] text-white border-[#5B3CE6]'
+                  ? 'bg-[#5B2BE0] text-white border-[#5B3CE6]'
                   : locked
-                    ? 'bg-[#FAF9FD] text-[#7E7896] border-dashed border-[#D8D3EB] hover:border-amber-400'
-                    : 'bg-[#F7F6FB] text-[#18132B] border-[#E6E3F2] hover:border-[#5B3CE6]/45'
+                    ? 'bg-[#FAF9FD] text-[#2E2422]/60 border-dashed border-[#D8D3EB] hover:border-amber-400'
+                    : 'bg-[#FFF6FB] text-[#2E2422] border-[#2E2422]/20 hover:border-[#5B3CE6]/45'
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
@@ -295,7 +295,7 @@ function OptionCardGrid<T extends string>({
                   {Icon && (
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        active ? 'text-amber-300' : locked ? 'text-[#9B95B0]' : 'text-[#5B3CE6]'
+                        active ? 'text-[#FFE45C]' : locked ? 'text-[#2E2422]/45' : 'text-[#5B2BE0]'
                       }`}
                     />
                   )}
@@ -313,7 +313,7 @@ function OptionCardGrid<T extends string>({
               {desc && (
                 <div
                   className={`text-[11px] mt-0.5 truncate ${
-                    active ? 'text-indigo-100' : 'text-[#6E6888]'
+                    active ? 'text-white/90' : 'text-[#2E2422]/65'
                   }`}
                 >
                   {desc}
@@ -499,22 +499,22 @@ export default function CharacterCustomizer({
     <div
       className={
         embedded
-          ? 'max-w-7xl mx-auto px-3 py-4 sm:px-5 sm:py-6 bg-white md:bg-transparent'
-          : 'max-w-7xl mx-auto md:px-6 md:py-8 bg-white md:bg-transparent'
+          ? 'max-w-7xl mx-auto px-3 py-4 sm:px-5 sm:py-6 bg-transparent'
+          : 'max-w-7xl mx-auto md:px-6 md:py-8 bg-transparent'
       }
     >
       {/* Studio Heading (compact on mobile, full on desktop) */}
       {!embedded && (
       <div className="hidden md:flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#18132B] tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#2E2422] tracking-tight">
             3D Character Studio
           </h1>
-          <p className="text-[#5C5673] mt-1 text-sm sm:text-base">
+          <p className="text-[#2E2422]/70 mt-1 text-sm sm:text-base">
             Personalize your explorer with interactive 3D rendering for live rooms and the global leaderboard.
           </p>
         </div>
-        <div className="text-xs font-medium text-[#5C5673] whitespace-nowrap shrink-0">
+        <div className="text-xs font-medium text-[#2E2422]/70 whitespace-nowrap shrink-0">
           {user ? 'Syncs to your account & leaderboard' : 'Saved locally until sign-in'}
         </div>
       </div>
@@ -547,18 +547,18 @@ export default function CharacterCustomizer({
 
             {/* Top-left nameplate (compact on mobile, zero backdrop-blur over WebGL) */}
             <div className="absolute top-3 left-3 sm:top-4 sm:left-4 pointer-events-none max-w-[44%] sm:max-w-[52%]">
-              <div className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-[#110C26]/92 border border-white/15">
+              <div className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-[#110C26]/92 border border-[#2E2422]">
                 <div className="font-display font-bold text-white text-sm sm:text-base leading-tight truncate">
                   {activeName.trim() || 'Explorer'}
                 </div>
-                <div className="hidden sm:block text-[11px] text-indigo-200/80 mt-0.5 truncate">
+                <div className="hidden sm:block text-[11px] text-white/80 mt-0.5 truncate">
                   Drag to orbit · Scroll to zoom
                 </div>
               </div>
             </div>
 
             {/* Top-right camera angles */}
-            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-0.5 sm:gap-1 p-1 rounded-2xl bg-[#110C26]/92 border border-white/15">
+            <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-0.5 sm:gap-1 p-1 rounded-2xl bg-[#110C26]/92 border border-[#2E2422]">
               {CAMERA_PRESETS.map((preset) => {
                 const active = cameraPreset === preset.id;
                 return (
@@ -571,8 +571,8 @@ export default function CharacterCustomizer({
                     }}
                     className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#5B3CE6] text-white'
-                        : 'text-indigo-100/85 hover:bg-white/10'
+                        ? 'bg-[#5B2BE0] text-white'
+                        : 'text-white/85 hover:bg-white/10'
                     }`}
                   >
                     {preset.label}
@@ -587,14 +587,14 @@ export default function CharacterCustomizer({
                 }}
                 title="Reset camera angle"
                 aria-label="Reset camera angle"
-                className="p-1.5 rounded-xl text-indigo-100/85 hover:bg-white/10 transition-colors shrink-0"
+                className="p-1.5 rounded-xl text-white/85 hover:bg-white/10 transition-colors shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {/* Bottom studio action dock */}
-            <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1.5 sm:py-2 rounded-2xl bg-[#110C26]/94 border border-white/15 max-w-[94%] overflow-x-auto no-scrollbar">
+            <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1.5 sm:py-2 rounded-2xl bg-[#110C26]/94 border border-[#2E2422] max-w-[94%] overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => {
@@ -603,8 +603,8 @@ export default function CharacterCustomizer({
                 }}
                 className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   autoSpin
-                    ? 'bg-[#5B3CE6] text-white'
-                    : 'bg-white/10 text-indigo-100 hover:bg-white/20'
+                    ? 'bg-[#5B2BE0] text-white'
+                    : 'bg-white/10 text-white/90 hover:bg-white/20'
                 }`}
               >
                 <RotateCw className="w-3.5 h-3.5" />
@@ -629,7 +629,7 @@ export default function CharacterCustomizer({
                     }}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-amber-400 text-[#18132B]'
+                        ? 'bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422]'
                         : 'bg-white/10 text-white hover:bg-white/20'
                     }`}
                   >
@@ -668,18 +668,18 @@ export default function CharacterCustomizer({
           </div>
 
           {/* Studio Backdrop + Quick Presets (horizontal scroll on mobile, full card on desktop) */}
-          <div className="bg-white md:rounded-2xl md:border md:border-[#E6E3F2] px-4 py-3.5 md:p-4 border-b border-[#EFECF7] space-y-3 md:space-y-4">
-            <div className="flex items-center justify-between gap-3 md:pb-3.5 md:border-b md:border-[#EFECF7]">
+          <div className="bg-white/95 md:rounded-2xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_4px_0_0_#2E2422] px-4 py-3.5 md:p-4 border-b border-[#2E2422]/12 space-y-3 md:space-y-4">
+            <div className="flex items-center justify-between gap-3 md:pb-3.5 md:border-b md:border-[#2E2422]/12">
               <div className="min-w-0">
-                <div className="hidden md:block text-xs font-semibold text-[#5C5673]">
+                <div className="hidden md:block text-xs font-semibold text-[#2E2422]/70">
                   Current Look
                 </div>
-                <div className="text-xs sm:text-sm font-medium text-[#18132B] truncate md:mt-0.5">
+                <div className="text-xs sm:text-sm font-medium text-[#2E2422] truncate md:mt-0.5">
                   {summaryText}
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-xs font-medium text-[#6E6888] hidden sm:inline">
+                <span className="text-xs font-medium text-[#2E2422]/65 hidden sm:inline">
                   Backdrop
                 </span>
                 {THEME_KEYS.map((key) => {
@@ -702,7 +702,7 @@ export default function CharacterCustomizer({
                       }`}
                       style={{ backgroundColor: t.bg }}
                     >
-                      {active && <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300" />}
+                      {active && <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFE45C]" />}
                     </button>
                   );
                 })}
@@ -710,7 +710,7 @@ export default function CharacterCustomizer({
             </div>
 
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 md:flex-wrap md:overflow-visible">
-              <span className="hidden md:block w-full text-xs font-semibold text-[#5C5673] mb-0.5">
+              <span className="hidden md:block w-full text-xs font-semibold text-[#2E2422]/70 mb-0.5">
                 Quick Presets
               </span>
               {PRESET_AVATARS.map((preset) => {
@@ -722,8 +722,8 @@ export default function CharacterCustomizer({
                     onClick={() => handlePreset(preset.config)}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium border transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#5B3CE6]/10 text-[#4227BD] border-[#5B3CE6]'
-                        : 'bg-[#F7F6FB] text-[#18132B] border-[#E6E3F2] hover:border-[#5B3CE6]/50'
+                        ? 'bg-[#5B2BE0]/10 text-[#4227BD] border-[#5B3CE6]'
+                        : 'bg-[#FFF6FB] text-[#2E2422] border-[#2E2422]/20 hover:border-[#5B3CE6]/50'
                     }`}
                   >
                     <span className="flex items-center -space-x-1">
@@ -745,18 +745,18 @@ export default function CharacterCustomizer({
         </div>
 
         {/* Right: Customization Deck (native docked sheet on mobile, rounded card on desktop) */}
-        <div className="lg:col-span-5 bg-white md:rounded-3xl md:border md:border-[#E6E3F2] px-4 py-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-5 bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-4 py-5 sm:p-6 flex flex-col justify-between gap-5">
           <div className="space-y-5">
             {/* Display Name */}
             <div>
               <div className="flex items-baseline justify-between mb-2">
                 <label
                   htmlFor="player-display-name"
-                  className="text-xs font-semibold text-[#5C5673]"
+                  className="text-xs font-semibold text-[#2E2422]/70"
                 >
                   Display Name
                 </label>
-                <span className="text-[11px] font-mono tabular-nums text-[#7E7896]">
+                <span className="text-[11px] font-mono tabular-nums text-[#2E2422]/60">
                   {activeName.length}/40
                 </span>
               </div>
@@ -771,12 +771,12 @@ export default function CharacterCustomizer({
                   setSavedToast(false);
                 }}
                 placeholder="Enter your player name"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#F7F6FB] border border-[#E6E3F2] text-[#18132B] font-medium focus:outline-none focus:border-[#5B3CE6] focus:ring-2 focus:ring-[#5B3CE6]/15"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/20 text-[#2E2422] font-medium focus:outline-none focus:border-[#5B3CE6] focus:ring-2 focus:ring-[#5B3CE6]/15"
               />
             </div>
 
             {/* Category Tabs */}
-            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[#F3F1FA]">
+            <div className="grid grid-cols-5 gap-1 p-1 rounded-xl bg-[#FFF6FB]">
               {TABS.map((t) => {
                 const Icon = t.icon;
                 const active = tab === t.id;
@@ -790,8 +790,8 @@ export default function CharacterCustomizer({
                     }}
                     className={`flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-white text-[#5B3CE6] shadow-sm'
-                        : 'text-[#5C5673] hover:text-[#18132B]'
+                        ? 'bg-white text-[#5B2BE0] shadow-sm'
+                        : 'text-[#2E2422]/70 hover:text-[#2E2422]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -865,9 +865,9 @@ export default function CharacterCustomizer({
                     onLockedPick={handleLockedPick}
                     onPick={(v) => updateField('hat', v)}
                   />
-                  <p className="text-xs text-[#6E6888] leading-relaxed">
-                    Try the <span className="font-semibold text-[#18132B]">Back</span> or{' '}
-                    <span className="font-semibold text-[#18132B]">Face</span> camera view above to inspect headgear up close.
+                  <p className="text-xs text-[#2E2422]/65 leading-relaxed">
+                    Try the <span className="font-semibold text-[#2E2422]">Back</span> or{' '}
+                    <span className="font-semibold text-[#2E2422]">Face</span> camera view above to inspect headgear up close.
                   </p>
                 </>
               )}
@@ -929,7 +929,7 @@ export default function CharacterCustomizer({
                         setLockNotice(null);
                         onOpenDaily();
                       }}
-                      className="font-bold text-[#5B3CE6] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                      className="font-bold text-[#5B2BE0] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Open Streak Calendar
                     </button>
@@ -940,13 +940,13 @@ export default function CharacterCustomizer({
           </div>
 
           {/* Save & Undo Actions */}
-          <div className="pt-4 border-t border-[#E6E3F2] flex flex-col gap-2.5">
-            <div className="flex items-center justify-between text-xs text-[#6E6888] px-0.5">
+          <div className="pt-4 border-t border-[#2E2422]/20 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between text-xs text-[#2E2422]/65 px-0.5">
               <span>{isDirty ? 'Unsaved changes' : savedToast ? 'All changes saved' : 'Ready'}</span>
               <button
                 type="button"
                 onClick={handleRevert}
-                className="font-semibold text-[#5B3CE6] hover:text-[#4227BD] transition-colors whitespace-nowrap shrink-0"
+                className="font-semibold text-[#5B2BE0] hover:text-[#4227BD] transition-colors whitespace-nowrap shrink-0"
               >
                 {isDirty ? 'Undo Changes' : 'Reset Default'}
               </button>
@@ -956,7 +956,7 @@ export default function CharacterCustomizer({
               type="button"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 md:py-3 px-5 rounded-xl font-display font-bold text-base bg-[#5B3CE6] text-white hover:bg-[#4C31C7] disabled:opacity-60 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 md:py-3 px-5 rounded-xl font-display font-bold text-base bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4] disabled:opacity-60 transition-colors"
             >
               {savedToast ? (
                 <>
@@ -975,7 +975,7 @@ export default function CharacterCustomizer({
               <button
                 type="button"
                 onClick={() => void signInWithGoogle()}
-                className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-[#5B3CE6] bg-[#F3F1FA] hover:bg-[#EAE6F7] transition-colors"
+                className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-[#5B2BE0] bg-[#FFF6FB] hover:bg-[#FFE9F5] transition-colors"
               >
                 Sign in with Google to sync across devices
               </button>

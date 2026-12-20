@@ -69,20 +69,20 @@ export default function NavAvatarMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-60 rounded-2xl bg-white border border-[#E6E3F2] shadow-xl shadow-black/10 overflow-hidden z-50"
+          className="absolute right-0 top-full mt-2 w-60 rounded-2xl bg-white border border-[#2E2422]/20 shadow-xl shadow-black/10 overflow-hidden z-50"
         >
-          <div className="px-4 py-3 border-b border-[#EFECF7]">
-            <div className="font-display font-bold text-sm text-[#18132B] truncate">
+          <div className="px-4 py-3 border-b border-[#2E2422]/12">
+            <div className="font-display font-bold text-sm text-[#2E2422] truncate">
               {displayName}
             </div>
-            <div className="text-[11px] text-[#7E7896] mt-0.5">Signed in</div>
+            <div className="text-[11px] text-[#2E2422]/60 mt-0.5">Signed in</div>
           </div>
 
           <div className="py-1.5">
             {items.map((item) => {
               const Icon = item.icon;
               const itemClass =
-                'w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#18132B] hover:bg-[#F3F1FA] active:bg-[#EAE6F7] transition-colors text-left cursor-pointer';
+                'w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#2E2422] hover:bg-[#FFF6FB] active:bg-[#FFE9F5] transition-colors text-left cursor-pointer';
               if (item.href) {
                 return (
                   <Link
@@ -92,7 +92,7 @@ export default function NavAvatarMenu({
                     onClick={() => setOpen(false)}
                     className={itemClass}
                   >
-                    <Icon className="w-4 h-4 text-[#5B3CE6] shrink-0" />
+                    <Icon className="w-4 h-4 text-[#5B2BE0] shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </Link>
                 );
@@ -108,14 +108,14 @@ export default function NavAvatarMenu({
                   }}
                   className={itemClass}
                 >
-                  <Icon className="w-4 h-4 text-[#5B3CE6] shrink-0" />
+                  <Icon className="w-4 h-4 text-[#5B2BE0] shrink-0" />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="border-t border-[#EFECF7] p-1.5">
+          <div className="border-t border-[#2E2422]/12 p-1.5">
             <button
               type="button"
               role="menuitem"

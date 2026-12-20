@@ -49,13 +49,13 @@ export default function LanguageSwitcher({
 
   const buttonClasses =
     tone === 'dark'
-      ? 'bg-white/10 hover:bg-white/18 text-white border border-white/15'
-      : 'bg-[#F4F2FA] hover:bg-[#EAE6F7] text-[#18132B] border border-[#E6E3F2]';
+      ? 'bg-white/10 hover:bg-white/18 text-white border border-[#2E2422]'
+      : 'bg-[#F4F2FA] hover:bg-[#FFE9F5] text-[#2E2422] border border-[#2E2422]/20';
 
   const menuClasses =
     tone === 'dark'
-      ? 'bg-[#21194A] text-white border border-white/15 shadow-2xl shadow-black/40'
-      : 'bg-white text-[#18132B] border border-[#E6E3F2] shadow-xl shadow-[#18132B]/10';
+      ? 'bg-[#21194A] text-white border border-[#2E2422] shadow-2xl shadow-black/40'
+      : 'bg-white text-[#2E2422] border border-[#2E2422]/20 shadow-xl shadow-[#18132B]/10';
 
   return (
     <div ref={containerRef} className={`relative shrink-0 ${className}`}>
@@ -92,11 +92,11 @@ export default function LanguageSwitcher({
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition-colors cursor-pointer ${
                   isSelected
                     ? tone === 'dark'
-                      ? 'bg-[#5B3CE6] text-white'
+                      ? 'bg-[#5B2BE0] text-white'
                       : 'bg-[#EDE9FE] text-[#4329BD]'
                     : tone === 'dark'
-                      ? 'hover:bg-white/10 text-indigo-100'
-                      : 'hover:bg-[#F4F2FA] text-[#18132B]'
+                      ? 'hover:bg-white/10 text-white/90'
+                      : 'hover:bg-[#F4F2FA] text-[#2E2422]'
                 }`}
               >
                 <div className="min-w-0">
@@ -105,11 +105,11 @@ export default function LanguageSwitcher({
                     className={`text-[11px] leading-tight truncate mt-0.5 ${
                       isSelected
                         ? tone === 'dark'
-                          ? 'text-indigo-100'
-                          : 'text-[#5B3CE6]/80'
+                          ? 'text-white/90'
+                          : 'text-[#5B2BE0]/80'
                         : tone === 'dark'
                           ? 'text-indigo-300'
-                          : 'text-[#5C5673]'
+                          : 'text-[#2E2422]/70'
                     }`}
                   >
                     {opt.regionHint}
