@@ -371,6 +371,13 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                   </div>
 
                   <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+                    <Link
+                      href="/modes"
+                      className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base bg-[#5B3CE6] text-white hover:bg-[#4C31C7] transition-colors whitespace-nowrap"
+                    >
+                      <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
+                      Game Modes
+                    </Link>
                     <button
                       type="button"
                       onClick={() => launchSoloQuiz('All Topics', 8)}
