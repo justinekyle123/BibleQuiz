@@ -26,14 +26,8 @@ const concurrency = Math.max(1, Number(arg('concurrency', '2')) || 2);
 
 const questionsSrc = fs.readFileSync('lib/questions.ts', 'utf8');
 const ids = [...questionsSrc.matchAll(/^\s*id: '([^']+)'/gm)].map((m) => m[1]);
-// "next-question" plus the 4 rolled repeat phrases (variant 0..3).
-const PHRASES = [
-  { phrase: 'next-question' },
-  { phrase: 'repeat-question', variant: '0' },
-  { phrase: 'repeat-question', variant: '1' },
-  { phrase: 'repeat-question', variant: '2' },
-  { phrase: 'repeat-question', variant: '3' },
-];
+// "next-question" intro phrase. Questions are read twice from the same clip.
+const PHRASES = [{ phrase: 'next-question' }];
 
 const jobs = [];
 for (const lang of langs) {

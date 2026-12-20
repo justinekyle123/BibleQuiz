@@ -9,11 +9,9 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
-  Circle,
   Clock,
   Copy,
   Crown,
-  Diamond,
   FastForward,
   Flame,
   Headphones,
@@ -27,7 +25,6 @@ import {
   Sparkles,
   Square,
   Target,
-  Triangle,
   Trophy,
   Users,
   Vibrate,
@@ -56,14 +53,11 @@ import {
 import {
   fetchPhraseNarration,
   fetchQuestionNarration,
-  fetchRepeatPhraseNarration,
   getBrowserCachedClipCount,
   getNarratorEnabled,
   getNarratorVoice,
   getPhraseText,
-  getRepeatPhraseText,
   playNarrationToEnd,
-  rollRepeatPhraseVariant,
   setNarratorEnabled,
   setNarratorVoice,
   speakTextWithBrowser,
@@ -86,28 +80,24 @@ const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
 
 const ANSWER_STYLES = [
   {
-    bg: 'bg-[#E11D48] hover:bg-[#BE123C] border-[#9F1239]',
-    bar: 'bg-rose-400',
+    bg: 'bg-[#FFD84D]',
+    bar: 'bg-amber-500',
     label: 'A',
-    icon: Triangle,
   },
   {
-    bg: 'bg-[#2563EB] hover:bg-[#1D4ED8] border-[#1E40AF]',
-    bar: 'bg-sky-400',
+    bg: 'bg-[#35BDF5]',
+    bar: 'bg-sky-500',
     label: 'B',
-    icon: Diamond,
   },
   {
-    bg: 'bg-[#059669] hover:bg-[#047857] border-[#065F46]',
-    bar: 'bg-emerald-400',
+    bg: 'bg-[#12C26B]',
+    bar: 'bg-emerald-500',
     label: 'C',
-    icon: Circle,
   },
   {
-    bg: 'bg-[#D97706] hover:bg-[#B45309] border-[#92400E]',
-    bar: 'bg-amber-400',
+    bg: 'bg-[#5B2BE0]',
+    bar: 'bg-violet-500',
     label: 'D',
-    icon: Square,
   },
 ];
 
@@ -328,18 +318,10 @@ export default function QuizArena({
         ? await loadClip(() => fetchPhraseNarration('next-question', voice, lang))
         : null;
       if (reqId !== narratorReqIdRef.current) return;
-      const repeatVariant = rollRepeatPhraseVariant();
-      const repeatClip = await loadClip(() =>
-        fetchRepeatPhraseNarration(voice, lang, repeatVariant),
-      );
-      if (reqId !== narratorReqIdRef.current) return;
-
       if (questionClip) {
         setNarratorSource(questionClip.source);
       }
-      if (
-        [questionClip, phraseClip, repeatClip].some((c) => c?.source === 'generated')
-      ) {
+      if ([questionClip, phraseClip].some((c) => c?.source === 'generated')) {
         void refreshClipCounts();
       }
 
@@ -360,17 +342,7 @@ export default function QuizArena({
         return;
       }
 
-      // Read the question again, after a rolled repeat phrase.
-      const repeatState = await playClip(
-        repeatClip,
-        getRepeatPhraseText(lang, repeatVariant),
-      );
-      if (reqId !== narratorReqIdRef.current) return;
-      if (repeatState === 'blocked') {
-        setNarratorStatus('blocked');
-        return;
-      }
-
+      // Read the question a second time, with no intro phrase between.
       const secondPass = await playClip(questionClip, questionText);
       if (reqId !== narratorReqIdRef.current) return;
       if (secondPass === 'blocked') {
@@ -939,22 +911,24 @@ export default function QuizArena({
         focusMode
           ? 'min-h-screen'
           : 'min-h-[calc(100vh-56px)] md:min-h-[calc(100vh-72px)]'
-      } bg-[#1B1538] text-white px-3 sm:px-6 py-3 sm:py-7`}
+      } relative overflow-hidden bg-[linear-gradient(135deg,#FFF6B8_0%,#FFE9C9_35%,#FFD6EC_70%,#F7C6F0_100%)] text-[#2E2422] px-3 sm:px-6 pt-3 sm:pt-7 pb-24 lg:pb-7`}
     >
+      <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#FFE45C]/45 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 -right-20 w-80 h-80 rounded-full bg-[#F58BD8]/40 blur-3xl" />
       <ConfettiCanvas
         triggerKey={confettiBurst.key}
         variant={confettiBurst.variant}
         intensity={confettiBurst.intensity}
       />
       <FloatingXpPopups items={floatingPopups} />
-      <div className="max-w-7xl mx-auto flex flex-col gap-3 sm:gap-5">
+      <div className="relative max-w-7xl mx-auto flex flex-col gap-3 sm:gap-5">
         {/* Top Arena Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={handleExitArena}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-indigo-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold bg-white/90 hover:bg-white text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               {focusMode ? (
@@ -967,10 +941,10 @@ export default function QuizArena({
               )}
             </button>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-indigo-200 min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-[#2E2422]/80 min-w-0">
               {!focusMode && (
                 <>
-                  <span className="font-display font-bold text-white truncate max-w-[115px] sm:max-w-none">
+                  <span className="font-display font-extrabold text-[#2E2422] truncate max-w-[115px] sm:max-w-none">
                     {modeLabel}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -986,25 +960,25 @@ export default function QuizArena({
                 type="button"
                 onClick={handleCopyRoomCode}
                 title="Copy room code"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-xs font-mono font-bold tracking-wider text-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] text-xs font-mono font-bold tracking-wider text-[#5B2BE0] transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{roomCode}</span>
                 {copiedCode ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-300" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-indigo-200" />
+                  <Copy className="w-3.5 h-3.5 text-[#2E2422]/70" />
                 )}
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             {isMultiplayer && onOpenCustomizer && (
               <button
                 type="button"
                 onClick={onOpenCustomizer}
                 title="Customize character"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-white/90 hover:bg-white text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Palette className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Customize</span>
@@ -1014,7 +988,7 @@ export default function QuizArena({
               <button
                 type="button"
                 onClick={onOpenMultiplayerHub}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/90 hover:bg-white text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5" />
                 Host / Join Room
@@ -1030,10 +1004,10 @@ export default function QuizArena({
                     ? 'Auto-next question is on (click to turn off)'
                     : 'Auto-next question is off (click to turn on)'
                 }
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold border-2 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   autoNext
-                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30'
-                    : 'bg-white/10 border-white/10 text-indigo-200 hover:bg-white/20'
+                    ? 'bg-emerald-300/80 border-[#2E2422] text-[#2E2422] shadow-[0_3px_0_#2E2422] active:translate-y-0.5 active:shadow-none'
+                    : 'bg-white/80 border-[#2E2422]/40 text-[#2E2422]/70 hover:bg-white'
                 }`}
               >
                 <FastForward className="w-3.5 h-3.5" />
@@ -1059,10 +1033,10 @@ export default function QuizArena({
                 aria-label={hapticsOn ? 'Disable vibration feedback' : 'Enable vibration feedback'}
                 aria-pressed={hapticsOn}
                 title={hapticsOn ? 'Vibration feedback on' : 'Vibration feedback off'}
-                className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+                className={`p-2 rounded-xl border-2 transition-colors cursor-pointer ${
                   hapticsOn
-                    ? 'bg-amber-400/18 border-amber-300/45 text-amber-300 hover:bg-amber-400/28'
-                    : 'bg-white/10 border-transparent text-indigo-200/60 hover:bg-white/20'
+                    ? 'bg-amber-300/80 border-[#2E2422] text-[#2E2422] shadow-[0_3px_0_#2E2422]'
+                    : 'bg-white/70 border-[#2E2422]/30 text-[#2E2422]/55 hover:bg-white'
                 }`}
               >
                 <Vibrate className="w-4 h-4" />
@@ -1074,10 +1048,10 @@ export default function QuizArena({
               aria-label={soundOn ? 'Mute sound' : 'Unmute sound'}
               aria-pressed={soundOn}
               title={soundOn ? 'Sound effects on' : 'Sound effects muted'}
-              className={`p-2 rounded-xl border transition-colors cursor-pointer ${
+              className={`p-2 rounded-xl border-2 transition-colors cursor-pointer ${
                 soundOn
-                  ? 'bg-white/10 border-white/10 text-white hover:bg-white/20'
-                  : 'bg-white/10 border-transparent text-indigo-200/60 hover:bg-white/20'
+                  ? 'bg-white/90 border-[#2E2422] text-[#2E2422] shadow-[0_3px_0_#2E2422]'
+                  : 'bg-white/70 border-[#2E2422]/30 text-[#2E2422]/55 hover:bg-white'
               }`}
             >
               {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -1089,7 +1063,7 @@ export default function QuizArena({
                 aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
                 aria-pressed={isFullscreen}
                 title={isFullscreen ? 'Exit full screen' : 'Full screen'}
-                className="p-2 rounded-xl border border-white/10 bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+                className="p-2 rounded-xl border-2 border-[#2E2422] bg-white/90 text-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-white transition-colors cursor-pointer"
               >
                 {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
               </button>
@@ -1097,50 +1071,30 @@ export default function QuizArena({
           </div>
         </div>
 
-        {/* Segmented Round Progress Track */}
-        <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${questions.length}, minmax(0, 1fr))` }}>
-          {questions.map((q, i) => {
-            const ans = answersByRound[i];
-            const isLockedPending =
-              isMultiplayer && activePhase === 'question' && i === activeIndex && Boolean(ans);
-            let segClass = 'bg-white/12';
-            if (isLockedPending) segClass = 'bg-sky-400';
-            else if (ans?.isCorrect) segClass = 'bg-emerald-400';
-            else if (ans && !ans.isCorrect) segClass = 'bg-rose-500';
-            else if (i === activeIndex) segClass = 'bg-amber-400';
-            return (
-              <div
-                key={q.id}
-                className={`h-2 rounded-full transition-colors duration-200 ${segClass}`}
-              />
-            );
-          })}
-        </div>
-
         {/* Main 2-Zone Arena Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
           {/* Left / Center Primary Quiz Stage */}
           <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-3 sm:gap-4">
             {/* Live Timer Dial + Score Counter Telemetry Bar */}
-            <div className="rounded-2xl bg-[#241C4A] border border-white/10 px-3 py-2.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-4">
+            <div className="rounded-2xl bg-white/85 border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] px-3 py-2.5 sm:p-4 flex items-center justify-between gap-2 sm:gap-4">
               {/* Real-time CSS conic countdown dial */}
               <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
                 <div
                   className="relative w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0"
                   style={{
-                    background: `conic-gradient(${timerColorHex} ${timePct * 3.6}deg, rgba(255,255,255,0.12) 0deg)`,
+                    background: `conic-gradient(${timerColorHex} ${timePct * 3.6}deg, rgba(46,36,34,0.12) 0deg)`,
                   }}
                 >
-                  <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-[#1B1538] flex items-center justify-center font-mono text-sm sm:text-lg font-bold tabular-nums text-white">
+                  <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white flex items-center justify-center font-mono text-sm sm:text-lg font-bold tabular-nums text-[#2E2422]">
                     {activePhase === 'reveal' ? '0' : Math.ceil(timeLeft)}
                   </div>
                 </div>
                 <div className="hidden sm:block">
-                  <div className="text-xs font-medium text-indigo-200/80 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-amber-300" />
+                  <div className="text-xs font-semibold text-[#2E2422]/65 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-amber-600" />
                     <span>{activePhase === 'reveal' ? 'Round closed' : 'Time remaining'}</span>
                   </div>
-                  <div className="text-sm font-mono font-bold tabular-nums text-white mt-0.5">
+                  <div className="text-sm font-mono font-bold tabular-nums text-[#2E2422] mt-0.5">
                     {isMultiplayer
                       ? `${answeredCount} of ${players.length} locked in`
                       : `${timePerQuestion}s rapid round`}
@@ -1150,30 +1104,30 @@ export default function QuizArena({
 
               {/* Score, Streak Multiplier & Accuracy Counters */}
               <div className="flex items-center gap-2 sm:gap-3">
-                <div className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:bg-white/6 sm:border sm:border-white/10 text-center sm:text-left">
-                  <div className="text-[10px] sm:text-[11px] text-indigo-200/80 flex items-center justify-center sm:justify-start gap-1">
-                    <Flame className="w-3 h-3 text-amber-400" />
+                <div className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-center sm:text-left">
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#2E2422]/65 flex items-center justify-center sm:justify-start gap-1">
+                    <Flame className="w-3 h-3 text-amber-500" />
                     <span>Streak</span>
                   </div>
-                  <div className="font-mono text-sm sm:text-lg font-bold tabular-nums text-amber-300 leading-tight">
+                  <div className="font-mono text-sm sm:text-lg font-bold tabular-nums text-amber-600 leading-tight">
                     {displayStreak}{' '}
-                    <span className="hidden sm:inline text-xs text-indigo-200">
+                    <span className="hidden sm:inline text-xs text-[#2E2422]/60">
                       ({streakMultiplier}x)
                     </span>
                   </div>
                 </div>
 
-                <div className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:bg-white/6 sm:border sm:border-white/10 text-center sm:text-left">
-                  <div className="text-[10px] sm:text-[11px] text-indigo-200/80 flex items-center justify-center sm:justify-start gap-1">
-                    <Target className="w-3 h-3 text-emerald-400" />
+                <div className="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-center sm:text-left">
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#2E2422]/65 flex items-center justify-center sm:justify-start gap-1">
+                    <Target className="w-3 h-3 text-emerald-600" />
                     <span>Acc</span>
                   </div>
-                  <div className="font-mono text-sm sm:text-lg font-bold tabular-nums text-white leading-tight">
+                  <div className="font-mono text-sm sm:text-lg font-bold tabular-nums text-[#2E2422] leading-tight">
                     {accuracyPct}%
                   </div>
                 </div>
 
-                <div className="relative px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#5B3CE6] border border-indigo-400/40 min-w-[78px] sm:min-w-[116px] text-right sm:text-left">
+                <div className="relative px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#5B2BE0] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] min-w-[78px] sm:min-w-[116px] text-right sm:text-left">
                   <div className="text-[10px] sm:text-[11px] text-indigo-100/85 flex items-center justify-end sm:justify-start gap-1">
                     <Trophy className="w-3 h-3 text-amber-300" />
                     <span>Score</span>
@@ -1212,7 +1166,7 @@ export default function QuizArena({
             </div>
 
             {/* Smooth Draining Linear Timer Bar */}
-            <div className="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div className="w-full h-2.5 rounded-full bg-white/70 border-2 border-[#2E2422]/15 overflow-hidden">
               <div
                 className={`h-full transition-all duration-100 ${timerBarClass}`}
                 style={{ width: activePhase === 'reveal' ? '0%' : `${timePct}%` }}
@@ -1227,15 +1181,38 @@ export default function QuizArena({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.2 }}
-                className="rounded-2xl sm:rounded-3xl sm:bg-[#261E4F] sm:border sm:border-white/12 px-2 py-4 sm:p-9 text-center space-y-3 sm:space-y-5"
+                className="relative rounded-[28px] bg-[#D93A86] border-[4px] border-[#2E2422] shadow-[0_10px_0_0_#2E2422] px-4 sm:px-10 pt-11 sm:pt-12 pb-6 sm:pb-9 text-center space-y-3 sm:space-y-5"
               >
-                <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-indigo-200/85">
-                  <span>{localizedQ?.topicLabel ?? currentQ.topic}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="capitalize">{localizedQ?.difficultyLabel ?? currentQ.difficulty}</span>
+                {/* Round progress dots pill */}
+                <div className="absolute -top-6 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-2xl bg-[#8E3A7A] border-[4px] border-[#2E2422] shadow-[0_4px_0_0_#2E2422]">
+                  {questions.map((q, i) => {
+                    const ans = answersByRound[i];
+                    const isLockedPending =
+                      isMultiplayer && activePhase === 'question' && i === activeIndex && Boolean(ans);
+                    let dotClass = 'bg-white';
+                    if (isLockedPending) dotClass = 'bg-sky-300';
+                    else if (ans?.isCorrect) dotClass = 'bg-emerald-300';
+                    else if (ans && !ans.isCorrect) dotClass = 'bg-rose-400';
+                    else if (i === activeIndex) dotClass = 'bg-amber-300 scale-125';
+                    return (
+                      <span
+                        key={q.id}
+                        className={`w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full transition-all duration-200 ${dotClass}`}
+                      />
+                    );
+                  })}
                 </div>
 
-                <h2 className="font-display text-xl sm:text-3xl md:text-4xl font-bold text-white leading-snug max-w-3xl mx-auto text-balance">
+                <div className="inline-flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/85 border-2 border-[#2E2422] text-[#2E2422]">
+                    {localizedQ?.topicLabel ?? currentQ.topic}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFE9F5]/90 border-2 border-[#2E2422] text-[#2E2422] capitalize">
+                    {localizedQ?.difficultyLabel ?? currentQ.difficulty}
+                  </span>
+                </div>
+
+                <h2 className="font-display text-2xl sm:text-4xl md:text-[2.6rem] font-extrabold text-[#2E2422] text-outline leading-snug max-w-3xl mx-auto text-balance">
                   {localizedQ?.question ?? currentQ.question}
                 </h2>
 
@@ -1245,12 +1222,12 @@ export default function QuizArena({
                     <button
                       type="button"
                       onClick={handleListenButton}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 transition-all whitespace-nowrap cursor-pointer ${
                         narratorStatus === 'playing'
-                          ? 'bg-sky-500/25 border-sky-300/60 text-sky-100 hover:bg-sky-500/35'
+                          ? 'bg-sky-200 border-[#2E2422] text-[#2E2422] hover:bg-sky-100'
                           : narratorStatus === 'blocked'
-                            ? 'bg-amber-400/20 border-amber-300/55 text-amber-200 hover:bg-amber-400/30'
-                            : 'bg-white/8 border-white/12 text-indigo-100 hover:bg-white/16'
+                            ? 'bg-amber-200 border-[#2E2422] text-[#2E2422] hover:bg-amber-100'
+                            : 'bg-white/90 border-[#2E2422] text-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-white'
                       }`}
                     >
                       {narratorStatus === 'loading' ? (
@@ -1283,7 +1260,7 @@ export default function QuizArena({
 
                     {(narratorSource === 'local-cache' || narratorSource === 'server-cache') &&
                       narratorStatus !== 'error' && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300/90">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/85 text-[11px] font-bold text-emerald-700">
                           <Check className="w-3 h-3" />
                           Saved
                         </span>
@@ -1291,7 +1268,7 @@ export default function QuizArena({
                   </div>
 
                   {narratorStatus === 'error' && narratorError && (
-                    <div className="inline-flex items-center gap-1.5 max-w-md px-3 py-1 rounded-lg bg-rose-500/15 border border-rose-400/35 text-[11px] text-rose-200">
+                    <div className="inline-flex items-center gap-1.5 max-w-md px-3 py-1 rounded-lg bg-white/90 border-2 border-rose-300 text-[11px] font-semibold text-rose-700">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>{narratorError}</span>
                     </div>
@@ -1336,7 +1313,6 @@ export default function QuizArena({
 
               {(localizedQ?.options ?? currentQ.options).map((option, idx) => {
                 const style = ANSWER_STYLES[idx];
-                const ShapeIcon = style.icon;
                 const isSelected = selectedIndex === idx;
                 const isAnswer = idx === currentQ.correctIndex;
                 const revealed = activePhase === 'reveal';
@@ -1348,20 +1324,21 @@ export default function QuizArena({
                 const votePct =
                   isMultiplayer && answeredCount > 0 ? Math.round((votes / answeredCount) * 100) : 0;
 
-                let visualState = `${style.bg} text-white border-b-4`;
+                let visualState = `${style.bg} text-[#2E2422] border-[3px] border-[#9BE8F5] shadow-[0_6px_0_0_rgba(46,36,34,0.3)]`;
                 if (revealed) {
                   if (isAnswer) {
                     visualState =
-                      'bg-emerald-600 text-white border-b-4 border-emerald-800 ring-2 ring-emerald-300 shadow-[0_0_28px_rgba(16,185,129,0.45)]';
+                      'bg-[#12C26B] text-[#2E2422] border-[3px] border-white ring-4 ring-emerald-200 shadow-[0_0_28px_rgba(16,185,129,0.55)]';
                   } else if (isSelected && !isAnswer) {
-                    visualState = 'bg-rose-700 text-white border-b-4 border-rose-900 opacity-95';
+                    visualState =
+                      'bg-[#FF8A8A] text-[#2E2422] border-[3px] border-white opacity-95';
                   } else {
-                    visualState = 'bg-white/8 text-indigo-200/55 border border-white/10';
+                    visualState = 'bg-white/40 text-[#2E2422]/45 border-[3px] border-white/55';
                   }
                 } else if (selectedIndex !== null) {
                   visualState = isSelected
-                    ? `${style.bg} text-white border-b-4 ring-2 ring-white`
-                    : 'bg-white/8 text-indigo-200/55 border border-white/10';
+                    ? `${style.bg} text-[#2E2422] border-[3px] border-white ring-4 ring-white/70`
+                    : 'bg-white/40 text-[#2E2422]/45 border-[3px] border-white/55';
                 }
 
                 const animateProp = revealed
@@ -1390,7 +1367,7 @@ export default function QuizArena({
                     }
                     disabled={revealed || selectedIndex !== null}
                     onClick={() => submitAnswer(idx)}
-                    className={`relative overflow-hidden min-h-[64px] sm:min-h-[104px] rounded-2xl px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-3 sm:gap-4 text-left font-semibold text-sm sm:text-lg transition-colors cursor-pointer disabled:cursor-default ${visualState}`}
+                    className={`relative overflow-hidden min-h-[68px] sm:min-h-[116px] rounded-[22px] px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-3 sm:gap-4 text-left font-extrabold text-base sm:text-2xl transition-colors cursor-pointer disabled:cursor-default ${visualState}`}
                   >
                     {/* Shimmer sweep across correct answer on reveal */}
                     {revealed && isAnswer && (
@@ -1412,15 +1389,15 @@ export default function QuizArena({
                       />
                     )}
 
-                    <span className="relative z-10 w-10 h-10 rounded-xl bg-black/22 flex items-center justify-center shrink-0">
-                      <ShapeIcon className="w-5 h-5 fill-current" />
+                    <span className="relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/80 border-2 border-[#2E2422] flex items-center justify-center shrink-0 font-display font-extrabold text-lg sm:text-2xl text-[#2E2422]">
+                      {style.label}
                     </span>
 
                     <div className="relative z-10 flex-1 min-w-0">
-                      <div className="leading-snug">{option}</div>
+                      <div className="leading-snug text-outline">{option}</div>
                       {revealed && isMultiplayer && (
                         <div className="flex items-center gap-2 mt-1.5">
-                          <span className="text-xs font-mono tabular-nums opacity-90">
+                          <span className="text-xs font-mono tabular-nums font-bold">
                             {votes} {votes === 1 ? 'player' : 'players'} · {votePct}%
                           </span>
                           {optionVoters.length > 0 && (
@@ -1441,7 +1418,7 @@ export default function QuizArena({
                       )}
                     </div>
 
-                    <span className="relative z-10 text-xs font-mono opacity-65 shrink-0 hidden sm:inline">
+                    <span className="relative z-10 text-xs font-mono font-bold text-[#2E2422]/60 shrink-0 hidden sm:inline">
                       {idx + 1}
                     </span>
 
@@ -1452,7 +1429,7 @@ export default function QuizArena({
                         transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 0.08 }}
                         className="relative z-10 shrink-0"
                       >
-                        <CheckCircle2 className="w-6 h-6 text-white" />
+                        <CheckCircle2 className="w-6 h-6 text-[#2E2422]" />
                       </motion.div>
                     )}
                     {revealed && isSelected && !isAnswer && (
@@ -1462,7 +1439,7 @@ export default function QuizArena({
                         transition={{ type: 'spring', stiffness: 420, damping: 20 }}
                         className="relative z-10 shrink-0"
                       >
-                        <XCircle className="w-6 h-6 text-rose-100" />
+                        <XCircle className="w-6 h-6 text-[#2E2422]" />
                       </motion.div>
                     )}
                   </motion.button>
@@ -1474,23 +1451,23 @@ export default function QuizArena({
             {isMultiplayer && activePhase === 'question' && (
               <motion.div
                 layout
-                className={`rounded-2xl border px-5 py-4 flex flex-col gap-3.5 transition-colors ${
+                className={`rounded-2xl border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] px-5 py-4 flex flex-col gap-3.5 transition-colors ${
                   allAnswered || timeLeft <= 0
-                    ? 'bg-amber-400/15 border-amber-300/60'
-                    : 'bg-[#261E4F] border-white/12'
+                    ? 'bg-amber-200/90'
+                    : 'bg-white/85'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="space-y-0.5">
-                    <div className="text-sm font-semibold text-white flex items-center gap-2">
+                    <div className="text-sm font-bold text-[#2E2422] flex items-center gap-2">
                       {allAnswered ? (
                         <>
-                          <Sparkles className="w-4 h-4 text-amber-300" />
+                          <Sparkles className="w-4 h-4 text-amber-600" />
                           <span>Everyone answered! Revealing answer...</span>
                         </>
                       ) : timeLeft <= 0 ? (
                         <>
-                          <Clock className="w-4 h-4 text-amber-300" />
+                          <Clock className="w-4 h-4 text-amber-600" />
                           <span>Time is up! Revealing answer...</span>
                         </>
                       ) : selectedIndex !== null ? (
@@ -1513,7 +1490,7 @@ export default function QuizArena({
                         type="button"
                         disabled={!canHostRevealNow}
                         onClick={onHostReveal}
-                        className="px-4 py-2 rounded-xl text-sm font-bold bg-amber-400 text-[#18132B] hover:bg-amber-300 disabled:bg-white/10 disabled:text-indigo-200/70 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                        className="px-4 py-2 rounded-xl text-sm font-bold bg-[#FFE45C] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] text-[#2E2422] hover:bg-[#FFF07A] disabled:bg-white/60 disabled:text-[#2E2422]/45 disabled:border-[#2E2422]/25 disabled:shadow-none transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
                       >
                         {allAnswered
                           ? 'Reveal Results'
@@ -1525,7 +1502,7 @@ export default function QuizArena({
                         <button
                           type="button"
                           onClick={onHostEnd}
-                          className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-indigo-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white border-2 border-[#2E2422] text-[#2E2422] hover:bg-[#FFF6FB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           End Match
                         </button>
@@ -1536,14 +1513,14 @@ export default function QuizArena({
 
                 {/* Live player lock-in avatar chips */}
                 <div className="space-y-2">
-                  <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[#2E2422]/12 overflow-hidden">
                     <motion.div
                       animate={{
                         width: `${players.length > 0 ? (answeredCount / players.length) * 100 : 0}%`,
                       }}
                       transition={{ duration: 0.3 }}
                       className={`h-full ${
-                        allAnswered ? 'bg-amber-400' : 'bg-emerald-400'
+                        allAnswered ? 'bg-amber-500' : 'bg-emerald-500'
                       }`}
                     />
                   </div>
@@ -1553,15 +1530,15 @@ export default function QuizArena({
                       return (
                         <div
                           key={p.playerId}
-                          className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                          className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-xs font-semibold border-2 transition-colors ${
                             locked
-                              ? 'bg-emerald-500/18 border-emerald-400/50 text-emerald-200'
-                              : 'bg-white/6 border-white/12 text-indigo-200/75'
+                              ? 'bg-emerald-200 border-emerald-600 text-emerald-900'
+                              : 'bg-white/70 border-[#2E2422]/20 text-[#2E2422]/75'
                           }`}
                         >
                           <AvatarBadge config={p.avatarConfig} size="sm" />
                           <span className="max-w-[90px] truncate">{p.displayName}</span>
-                          {locked && <Check className="w-3.5 h-3.5 text-emerald-300 shrink-0" />}
+                          {locked && <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />}
                         </div>
                       );
                     })}
@@ -1577,7 +1554,7 @@ export default function QuizArena({
                 initial={{ opacity: 0, y: 18, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                className="relative overflow-hidden rounded-2xl bg-white text-[#18132B] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="relative overflow-hidden rounded-[24px] bg-white border-[4px] border-[#2E2422] shadow-[0_8px_0_0_#2E2422] text-[#2E2422] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 font-display font-bold text-lg">
@@ -1619,7 +1596,7 @@ export default function QuizArena({
                             playClickSound();
                             setAutoPausedRound((p) => (p === activeIndex ? null : activeIndex));
                           }}
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl text-xs font-semibold bg-[#F3F1FA] text-[#5B3CE6] hover:bg-[#EAE6F7] transition-colors whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl text-xs font-bold bg-[#FFF6FB] text-[#2E2422] border-2 border-[#2E2422] hover:bg-[#FFE9F5] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           {autoPausedRound === activeIndex ? (
                             <>
@@ -1640,7 +1617,7 @@ export default function QuizArena({
                           autoAdvancedRoundRef.current = activeIndex;
                           handleNext();
                         }}
-                        className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-xl font-display font-bold text-sm sm:text-base bg-[#5B3CE6] text-white hover:bg-[#4C31C7] transition-colors whitespace-nowrap cursor-pointer"
+                        className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-xl font-display font-extrabold text-sm sm:text-base bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_4px_0_#2E2422] hover:bg-[#4A1FC4] active:translate-y-0.5 active:shadow-none transition-all whitespace-nowrap cursor-pointer"
                       >
                         <span>
                           {activeIndex + 1 >= questions.length ? 'View Podium' : 'Next Question'}
@@ -1677,7 +1654,7 @@ export default function QuizArena({
           {/* Right Sidebar: Live 3D Avatar + Real-Time Scoreboard / Round Tracker */}
           <aside className="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
             {/* Compact Reactive 3D Avatar (desktop sidebar so mobile stays focused on answers) */}
-            <div className="hidden lg:block rounded-2xl overflow-hidden border border-white/12 bg-[#161033] h-[196px] relative">
+            <div className="hidden lg:block rounded-2xl overflow-hidden border-[3px] border-[#2E2422] bg-[#FFF6FB] shadow-[0_5px_0_0_#2E2422] h-[196px] relative">
               <Avatar3DCanvas
                 config={avatarConfig}
                 className="w-full h-full"
@@ -1685,16 +1662,16 @@ export default function QuizArena({
                 includePedestal
                 autoSpin
                 celebrateKey={avatarCelebrateTrigger}
-                backgroundColor="#161033"
+                backgroundColor="#FFF6FB"
               />
-              <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#100B26]/92 border border-white/12">
-                <span className="text-xs font-semibold text-white truncate">{displayName}</span>
+              <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/95 border-2 border-[#2E2422]">
+                <span className="text-xs font-bold text-[#2E2422] truncate">{displayName}</span>
                 {isMultiplayer && myRank > 0 ? (
-                  <span className="text-xs font-mono font-bold text-amber-300 shrink-0">
+                  <span className="text-xs font-mono font-bold text-amber-600 shrink-0">
                     #{myRank}
                   </span>
                 ) : (
-                  <span className="text-[11px] font-mono text-indigo-200 shrink-0">
+                  <span className="text-[11px] font-mono font-bold text-[#2E2422]/70 shrink-0">
                     {displayCorrect}/{totalAnsweredDisplay}
                   </span>
                 )}
@@ -1702,15 +1679,15 @@ export default function QuizArena({
             </div>
 
             {/* Live Multiplayer Standings OR Solo Round Scorecard */}
-            <div className="rounded-2xl bg-[#241C4A] border border-white/10 p-4 flex-1">
+            <div className="rounded-2xl bg-white/90 border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] p-4 flex-1">
               {isMultiplayer ? (
                 <>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                      <Users className="w-3.5 h-3.5 text-amber-300" />
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#2E2422]">
+                      <Users className="w-3.5 h-3.5 text-amber-600" />
                       <span>Live Standings</span>
                     </div>
-                    <span className="text-xs font-mono tabular-nums text-indigo-200">
+                    <span className="text-xs font-mono tabular-nums text-[#2E2422]/65">
                       {players.length} in room
                     </span>
                   </div>
@@ -1721,37 +1698,37 @@ export default function QuizArena({
                       return (
                         <div
                           key={p.playerId}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-colors ${
+                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-2 transition-colors ${
                             isMe
-                              ? 'bg-[#5B3CE6]/45 border-amber-300/60'
-                              : 'bg-white/5 border-white/8'
+                              ? 'bg-[#FFE45C]/70 border-[#2E2422]'
+                              : 'bg-[#FFF6FB] border-[#2E2422]/12'
                           }`}
                         >
                           <span
                             className={`w-5 text-xs font-mono font-bold tabular-nums shrink-0 ${
                               idx === 0
-                                ? 'text-amber-300'
+                                ? 'text-amber-600'
                                 : idx === 1
-                                  ? 'text-slate-200'
+                                  ? 'text-[#2E2422]/70'
                                   : idx === 2
-                                    ? 'text-orange-300'
-                                    : 'text-indigo-300'
+                                    ? 'text-orange-600'
+                                    : 'text-[#2E2422]/45'
                             }`}
                           >
                             #{idx + 1}
                           </span>
                           <AvatarBadge config={p.avatarConfig} size="sm" />
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1 text-xs font-semibold text-white truncate">
+                            <div className="flex items-center gap-1 text-xs font-bold text-[#2E2422] truncate">
                               <span className="truncate">{p.displayName}</span>
-                              {p.isHost && <Crown className="w-3 h-3 text-amber-300 shrink-0" />}
+                              {p.isHost && <Crown className="w-3 h-3 text-amber-600 shrink-0" />}
                             </div>
-                            <div className="text-[11px] text-indigo-200/80">
+                            <div className="text-[11px] text-[#2E2422]/60">
                               {answered ? 'Answered' : 'Thinking'}
                               {p.streak >= 2 ? ` · ${p.streak} streak` : ''}
                             </div>
                           </div>
-                          <div className="font-mono text-xs font-bold tabular-nums text-amber-300 shrink-0">
+                          <div className="font-mono text-xs font-bold tabular-nums text-[#5B2BE0] shrink-0">
                             {p.score.toLocaleString()}
                           </div>
                         </div>
@@ -1762,11 +1739,11 @@ export default function QuizArena({
               ) : (
                 <>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                      <Trophy className="w-3.5 h-3.5 text-amber-300" />
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#2E2422]">
+                      <Trophy className="w-3.5 h-3.5 text-amber-600" />
                       <span>Round Scorecard</span>
                     </div>
-                    <span className="text-xs font-mono tabular-nums text-indigo-200">
+                    <span className="text-xs font-mono tabular-nums text-[#2E2422]/65">
                       {correctCount} / {questions.length}
                     </span>
                   </div>
@@ -1777,14 +1754,14 @@ export default function QuizArena({
                       return (
                         <div
                           key={q.id}
-                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs border ${
+                          className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs border-2 ${
                             isCurrent
-                              ? 'bg-[#5B3CE6]/35 border-amber-300/50 text-white'
-                              : 'bg-white/5 border-white/8 text-indigo-200'
+                              ? 'bg-[#FFE45C]/70 border-[#2E2422] text-[#2E2422]'
+                              : 'bg-[#FFF6FB] border-[#2E2422]/12 text-[#2E2422]/80'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="font-mono tabular-nums w-5 text-indigo-300">
+                            <span className="font-mono tabular-nums w-5 text-[#2E2422]/50">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <span className="truncate">{q.topic}</span>
@@ -1792,12 +1769,12 @@ export default function QuizArena({
                           <span
                             className={`font-mono font-bold tabular-nums shrink-0 ${
                               ans?.isCorrect
-                                ? 'text-emerald-300'
+                                ? 'text-emerald-600'
                                 : ans
-                                  ? 'text-rose-300'
+                                  ? 'text-rose-600'
                                   : isCurrent
-                                    ? 'text-amber-300'
-                                    : 'text-indigo-300/60'
+                                    ? 'text-amber-600'
+                                    : 'text-[#2E2422]/35'
                             }`}
                           >
                             {ans ? (ans.isCorrect ? `+${ans.earned}` : '0') : isCurrent ? 'Live' : '—'}
@@ -1811,6 +1788,11 @@ export default function QuizArena({
             </div>
           </aside>
         </div>
+      </div>
+
+      {/* Floating circular avatar (matches the art style on tablet/mobile) */}
+      <div className="lg:hidden fixed bottom-4 left-4 z-30 w-16 h-16 rounded-full p-[5px] bg-[#FFD84D] border-[3px] border-[#2E2422] shadow-[0_4px_0_0_#2E2422]">
+        <AvatarBadge config={avatarConfig} size="lg" className="!w-full !h-full !rounded-full !border-0" />
       </div>
     </div>
   );

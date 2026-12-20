@@ -41,3 +41,16 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Bold black text with a white sticker outline, like the quiz art style. */
+.text-outline {
+  -webkit-text-stroke: 5px #ffffff;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(46, 36, 34, 0.18);
+}
+
+@media (max-width: 640px) {
+  .text-outline {
+    -webkit-text-stroke-width: 3px;
+  }
+}
