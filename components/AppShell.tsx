@@ -22,7 +22,6 @@ import {
   User,
   Users,
   Wand2,
-  Zap,
 } from 'lucide-react';
 import { useHideOnScroll } from '@/hooks/useHideOnScroll';
 import { QUIZ_TOPICS, selectQuizQuestions } from '@/lib/questions';
@@ -48,13 +47,12 @@ const Avatar3DCanvas = dynamic(() => import('./Avatar3DCanvas'), {
 });
 
 const NAV_ITEMS: {
-  id: AppView | 'arena' | 'multiplayer';
+  id: AppView | 'multiplayer';
   label: string;
   mobileLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'play', label: 'Play', mobileLabel: 'Play', icon: Home },
-  { id: 'arena', label: 'Arena', mobileLabel: 'Arena', icon: Zap },
   { id: 'multiplayer', label: 'Multiplayer', mobileLabel: 'Rooms', icon: Users },
   { id: 'daily', label: 'Daily', mobileLabel: 'Daily', icon: Calendar },
   { id: 'leaderboard', label: 'Leaderboard', mobileLabel: 'Ranks', icon: Trophy },
@@ -193,11 +191,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
     });
   };
 
-  const navigate = (next: AppView | 'arena') => {
-    if (next === 'arena') {
-      launchSoloQuiz('All Topics', 8);
-      return;
-    }
+  const navigate = (next: AppView) => {
     setSoloSession(null);
     setSoloSummary(null);
     setView(next);
@@ -243,9 +237,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
               const active =
                 itemId === 'multiplayer'
                   ? false
-                  : itemId === 'arena'
-                    ? Boolean(soloSession)
-                    : view === itemId && !soloSession && !soloSummary;
+                  : view === itemId && !soloSession && !soloSummary;
               const linkClass = `py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
                   ? 'border-[#5B3CE6] text-[#2E2422]'
@@ -648,16 +640,14 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
           aria-label="Mobile navigation"
           className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t-[3px] border-[#2E2422] pb-safe"
         >
-          <div className="grid grid-cols-6 h-16">
+          <div className="grid grid-cols-5 h-16">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const itemId = item.id;
               const active =
                 itemId === 'multiplayer'
                   ? false
-                  : itemId === 'arena'
-                    ? Boolean(soloSession)
-                    : view === itemId && !soloSession && !soloSummary;
+                  : view === itemId && !soloSession && !soloSummary;
               const content = (
                 <>
                   <div

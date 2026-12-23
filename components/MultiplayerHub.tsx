@@ -21,7 +21,6 @@ import {
   Users,
   X,
   ArrowRight,
-  ChevronRight,
 } from 'lucide-react';
 import { QUIZ_TOPICS, getQuestionById, selectQuizQuestions } from '@/lib/questions';
 import {
@@ -423,7 +422,7 @@ export default function MultiplayerHub({
     ];
     return (
       <>
-        <div className="relative min-h-[calc(100vh-56px)] md:min-h-[calc(100vh-72px)] overflow-hidden bg-[linear-gradient(160deg,#1B1148_0%,#3B1C7A_45%,#7A2A86_100%)] text-white">
+        <div className="relative min-h-[calc(100vh-56px)] md:min-h-[calc(100vh-72px)] lg:h-screen lg:max-h-screen overflow-hidden bg-[linear-gradient(160deg,#1B1148_0%,#3B1C7A_45%,#7A2A86_100%)] text-white">
           {/* Lobby stage lights */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-[#5B2BE0]/50 blur-3xl" />
@@ -435,7 +434,7 @@ export default function MultiplayerHub({
             <div className="absolute top-1/2 right-16 w-2 h-2 rounded-full bg-[#FFD84D]/60" />
           </div>
 
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5 lg:h-full lg:flex lg:flex-col lg:overflow-hidden">
             {/* Lobby Top Bar */}
             <div className="flex items-center justify-between gap-3">
               <button
@@ -463,15 +462,15 @@ export default function MultiplayerHub({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start min-w-0 lg:flex-1 lg:min-h-0 lg:items-stretch">
               {/* Left: Player Stage + Invite Code */}
-              <div className="lg:col-span-5 xl:col-span-4 space-y-4">
+              <div className="lg:col-span-5 xl:col-span-4 space-y-4 min-w-0 lg:min-h-0 lg:flex lg:flex-col">
                 <div
-                  className={`relative rounded-3xl overflow-hidden border-[3px] shadow-[0_6px_0_0_#0B0624] transition-colors ${
-                    myPlayer?.isReady || isHost ? 'border-[#FFD84D]' : 'border-[#0B0624]'
+                  className={`relative overflow-hidden md:rounded-3xl md:border-[3px] md:shadow-[0_6px_0_0_#0B0624] transition-colors min-w-0 lg:flex-1 lg:min-h-0 lg:flex lg:flex-col ${
+                    myPlayer?.isReady || isHost ? 'md:border-[#FFD84D]' : 'md:border-[#0B0624]'
                   }`}
                 >
-                  <div className="relative h-[260px] sm:h-[320px] bg-[linear-gradient(180deg,#6B3BE6_0%,#2E1A6B_100%)]">
+                  <div className="relative h-[260px] sm:h-[320px] lg:h-auto lg:flex-1 lg:min-h-[220px] bg-[linear-gradient(180deg,#6B3BE6_0%,#2E1A6B_100%)]">
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute bottom-0 inset-x-0 h-24 bg-[radial-gradient(ellipse_at_center,rgba(255,216,77,0.35)_0%,transparent_70%)]"
@@ -505,7 +504,7 @@ export default function MultiplayerHub({
                   </div>
 
                   {/* Ready / Start Action Area */}
-                  <div className="p-4 bg-[#1B1148] border-t-[3px] border-[#0B0624] space-y-3">
+                  <div className="p-4 space-y-3 md:bg-[#1B1148] md:border-t-[3px] md:border-[#0B0624] shrink-0">
                     {isHost ? (
                       <button
                         type="button"
@@ -551,8 +550,8 @@ export default function MultiplayerHub({
                   </div>
                 </div>
 
-                {/* Invite Code Card */}
-                <div className="rounded-3xl bg-white/[0.08] border-2 border-white/20 p-4 flex items-center justify-between gap-3">
+                {/* Invite Code */}
+                <div className="px-1 py-2 md:rounded-3xl md:bg-white/[0.08] md:border-2 md:border-white/20 md:p-4 flex items-center justify-between gap-3 min-w-0 shrink-0">
                   <div className="min-w-0">
                     <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-[#FFE45C]">
                       Invite Code
@@ -592,8 +591,8 @@ export default function MultiplayerHub({
               </div>
 
               {/* Right: Player Slots Board */}
-              <div className="lg:col-span-7 xl:col-span-8 rounded-3xl bg-[#120B35]/70 border-2 border-white/15 p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="lg:col-span-7 xl:col-span-8 p-0 md:rounded-3xl md:bg-[#120B35]/70 md:border-2 md:border-white/15 md:p-5 space-y-4 min-w-0 lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {settingsChips.map((chip) => {
                     const Icon = chip.icon;
                     return (
@@ -608,7 +607,7 @@ export default function MultiplayerHub({
                   })}
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 shrink-0">
                   <div className="flex items-center gap-2 font-display font-extrabold text-base sm:text-lg text-white">
                     <Users className="w-5 h-5 text-[#FFE45C]" />
                     <span>Player Slots</span>
@@ -618,23 +617,25 @@ export default function MultiplayerHub({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3 min-w-0 lg:flex-1 lg:min-h-0 lg:overflow-y-auto no-scrollbar lg:content-start pr-0.5">
                   {players.map((p) => {
                     const isMe = p.playerId === user.uid;
                     const slotColor = p.isHost
-                      ? 'border-[#FFD84D] bg-[#FFD84D]/10'
+                      ? 'md:border-[#FFD84D] md:bg-[#FFD84D]/10'
                       : p.isReady
-                        ? 'border-emerald-400/70 bg-emerald-400/[0.08]'
-                        : 'border-white/15 bg-white/[0.05]';
+                        ? 'md:border-emerald-400/70 md:bg-emerald-400/[0.08]'
+                        : 'md:border-white/15 md:bg-white/[0.05]';
                     return (
                       <div
                         key={p.playerId}
-                        className={`relative rounded-2xl border-2 p-3 flex flex-col items-center text-center gap-2 transition-colors ${
-                          isMe ? 'border-[#FFD84D] bg-[#FFD84D]/15 shadow-[0_0_18px_rgba(255,216,77,0.22)]' : slotColor
+                        className={`relative py-3 px-1 md:p-3 md:rounded-2xl md:border-2 flex flex-col items-center text-center gap-2 transition-colors min-w-0 overflow-hidden ${
+                          isMe
+                            ? 'md:border-[#FFD84D] md:bg-[#FFD84D]/15 md:shadow-[0_0_18px_rgba(255,216,77,0.22)]'
+                            : slotColor
                         }`}
                       >
                         {isMe && (
-                          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-[#FFD84D] text-[#2E2422] text-[9px] font-extrabold tracking-wide">
+                          <span className="absolute top-0 right-0 md:top-1.5 md:right-1.5 px-1.5 py-0.5 rounded-md bg-[#FFD84D] text-[#2E2422] text-[9px] font-extrabold tracking-wide">
                             YOU
                           </span>
                         )}
@@ -684,7 +685,7 @@ export default function MultiplayerHub({
                       type="button"
                       onClick={handleCopyCode}
                       title="Copy invite code"
-                      className="rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] p-3 flex flex-col items-center justify-center text-center gap-2 min-h-[136px] hover:border-[#FFD84D]/60 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                      className="p-2 sm:p-3 flex flex-col items-center justify-center text-center gap-2 min-h-[120px] md:min-h-[136px] min-w-0 overflow-hidden md:rounded-2xl md:border-2 md:border-dashed md:border-white/20 md:bg-white/[0.03] md:hover:border-[#FFD84D]/60 md:hover:bg-white/[0.06] transition-colors cursor-pointer"
                     >
                       <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-dashed border-white/25 flex items-center justify-center text-white/45">
                         <UserPlus className="w-6 h-6" />
@@ -743,38 +744,58 @@ export default function MultiplayerHub({
       <div className="grid grid-cols-1 lg:grid-cols-12 md:gap-6 items-start">
         {/* Join by Code (shown first on mobile for quick thumb access) */}
         <div className="lg:col-span-5 lg:order-2 space-y-0 md:space-y-5">
-          <div className="bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-4 pb-5 md:p-6 space-y-3 border-b border-[#2E2422]/12">
-            <div className="font-display font-bold text-base md:text-lg text-[#2E2422]">
-              Join with Code
+          <div className="bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-4 pt-5 pb-5 md:p-6 space-y-3 border-b border-[#2E2422]/12">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-display font-bold text-base md:text-lg text-[#2E2422]">
+                <ArrowRight className="w-4 h-4 text-[#5B2BE0]" />
+                <span>Join with Code</span>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E2422]/55">
+                6 characters
+              </span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 min-w-0">
               <input
                 type="text"
                 maxLength={6}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                placeholder="EX: G7K4P2"
-                className="flex-1 min-w-0 px-4 py-3 md:py-2.5 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/20 font-mono text-base font-bold tracking-widest uppercase text-[#2E2422] focus:outline-none focus:border-[#5B3CE6]"
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                placeholder="G7K4P2"
+                aria-label="Room code"
+                className="flex-1 min-w-0 px-3 sm:px-4 py-3 md:py-2.5 rounded-xl bg-[#FFF6FB] border-2 border-[#2E2422]/20 font-mono text-base sm:text-lg font-bold tracking-[0.2em] sm:tracking-widest uppercase text-[#2E2422] focus:outline-none focus:border-[#5B3CE6] focus:ring-2 focus:ring-[#5B3CE6]/15"
               />
               <button
                 type="button"
                 disabled={busy || joinCode.trim().length < 6}
                 onClick={() => void handleJoinCode(joinCode)}
-                className="px-6 py-3 md:py-2.5 rounded-xl font-display font-bold text-sm bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#FFE066] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+                className="px-5 sm:px-6 py-3 md:py-2.5 rounded-xl font-display font-bold text-sm bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#FFE066] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
               >
-                Join
+                {busy ? 'Joining...' : 'Join'}
               </button>
             </div>
+            <p className="text-[11px] text-[#2E2422]/60 leading-relaxed">
+              Ask the host for the 6-character room code. You can join from any device.
+            </p>
           </div>
 
-          <div className="bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] pt-4 pb-2 md:p-6 border-b border-[#2E2422]/12">
-            <div className="flex items-center justify-between px-4 md:px-0 mb-2 md:mb-3">
-              <div className="font-display font-bold text-base text-[#2E2422]">Open Lobbies</div>
+          <div className="bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] pt-4 pb-3 md:p-6 border-b border-[#2E2422]/12">
+            <div className="flex items-center justify-between gap-2 px-4 md:px-0 mb-2.5 md:mb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="font-display font-bold text-base text-[#2E2422]">Open Lobbies</div>
+                {user && openRooms.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#FFE9F5] text-[#5B2BE0] text-[10px] font-mono font-bold tabular-nums shrink-0">
+                    {openRooms.length}
+                  </span>
+                )}
+              </div>
               {user && (
                 <button
                   type="button"
                   onClick={() => void loadRooms()}
-                  className="text-xs font-semibold text-[#5B2BE0] inline-flex items-center gap-1 hover:underline"
+                  className="text-xs font-semibold text-[#5B2BE0] inline-flex items-center gap-1 hover:underline shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingRooms ? 'animate-spin' : ''}`} />
                   Refresh
@@ -783,32 +804,50 @@ export default function MultiplayerHub({
             </div>
 
             {!user ? (
-              <div className="px-4 md:px-0 pb-3 md:pb-0 text-xs text-[#2E2422]/70">
+              <div className="px-4 md:px-0 pb-2 md:pb-0 text-xs text-[#2E2422]/70">
                 Sign in to browse open multiplayer rooms.
               </div>
             ) : openRooms.length === 0 ? (
-              <div className="px-4 md:px-0 pb-3 md:pb-0 text-xs text-[#2E2422]/70">
-                No open lobbies yet. Host one below to invite players!
+              <div className="px-4 md:px-0 pb-2 md:pb-0 flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/12 text-[#5B2BE0] flex items-center justify-center shrink-0">
+                  <Users className="w-5 h-5" />
+                </span>
+                <div className="min-w-0 text-xs text-[#2E2422]/70 leading-relaxed">
+                  {loadingRooms
+                    ? 'Looking for open lobbies...'
+                    : 'No open lobbies yet. Host a room to invite players!'}
+                </div>
               </div>
             ) : (
-              <div className="divide-y divide-[#2E2422]/12 md:divide-y-0 md:space-y-2.5">
+              <div className="divide-y divide-[#2E2422]/10 md:divide-y-0 md:space-y-2.5">
                 {openRooms.map((r) => (
                   <button
                     key={r.roomCode}
                     type="button"
+                    disabled={busy}
                     onClick={() => void handleJoinCode(r.roomCode)}
-                    className="w-full flex items-center justify-between gap-3 px-4 py-3.5 md:p-3 md:rounded-xl bg-[linear-gradient(135deg,#FFF6B8_0%,#FFE9C9_35%,#FFD6EC_70%,#F7C6F0_100%)] md:border md:border-[#2E2422]/20 hover:border-[#5B3CE6] active:bg-[#FFF6FB] text-left transition-colors"
+                    className="w-full flex items-center gap-3 px-4 py-3 md:p-3 md:rounded-xl bg-transparent md:bg-[#FFF6FB] md:border-2 md:border-[#2E2422]/15 hover:bg-[#FFF6FB] md:hover:border-[#5B3CE6] active:bg-[#FFE9F5] text-left transition-colors min-w-0"
                   >
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#2E2422] truncate">
-                        {r.topic} <span className="font-mono text-[#5B2BE0]">· {r.roomCode}</span>
+                    <span className="w-10 h-10 rounded-full bg-[#5B2BE0]/12 text-[#5B2BE0] flex items-center justify-center shrink-0 font-display font-extrabold text-base">
+                      {(r.hostName || 'H').slice(0, 1).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-[#2E2422] truncate">
+                        {r.topic}
                       </div>
-                      <div className="text-xs text-[#2E2422]/70">
-                        Host: {r.hostName} · {r.playerCount} players
+                      <div className="text-[11px] text-[#2E2422]/65 truncate">
+                        Host {r.hostName}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[10px] font-semibold text-[#2E2422]/70">
+                        <span className="font-mono text-[#5B2BE0] font-bold">{r.roomCode}</span>
+                        <span>· {r.playerCount} players</span>
+                        <span>· {r.questionCount} Q</span>
+                        <span>· {r.timePerQuestion}s</span>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#2E2422]/45 md:hidden shrink-0" />
-                    <ArrowRight className="w-4 h-4 text-[#5B2BE0] hidden md:block shrink-0" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FFD84D] text-[#2E2422] text-[11px] font-extrabold border-2 border-[#2E2422] shadow-[0_2px_0_#2E2422] shrink-0">
+                      Join
+                    </span>
                   </button>
                 ))}
               </div>
@@ -817,83 +856,124 @@ export default function MultiplayerHub({
         </div>
 
         {/* Create Room */}
-        <div className="lg:col-span-7 lg:order-1 bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-4 pt-5 pb-2 md:p-6 space-y-4 md:space-y-5">
-          <div className="flex items-center gap-2 font-display font-bold text-base md:text-lg text-[#2E2422]">
-            <Plus className="w-5 h-5 text-[#5B2BE0]" />
-            <span>Host a New Room</span>
+        <div className="lg:col-span-7 lg:order-1 bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-4 pt-5 pb-5 md:p-6 space-y-4 md:space-y-5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-display font-bold text-base md:text-lg text-[#2E2422]">
+              <Plus className="w-5 h-5 text-[#5B2BE0]" />
+              <span>Host a New Room</span>
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#2E2422]/55">
+              Up to 30 players
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
-            <div>
-              <label className="block text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5">
-                Topic
-              </label>
-              <select
-                value={topic}
-                onChange={(e) => setTopic(e.target.value as QuizTopic)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/20 text-sm font-medium text-[#2E2422] focus:outline-none focus:border-[#5B3CE6]"
-              >
-                {QUIZ_TOPICS.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5">
-                Difficulty
-              </label>
-              <select
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value as QuizDifficulty)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/20 text-sm font-medium text-[#2E2422] focus:outline-none focus:border-[#5B3CE6]"
-              >
-                <option value="mixed">Mixed</option>
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5">
-                Questions
-              </label>
-              <select
-                value={questionCount}
-                onChange={(e) => setQuestionCount(Number(e.target.value))}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/20 text-sm font-medium text-[#2E2422] focus:outline-none focus:border-[#5B3CE6]"
-              >
-                <option value={5}>5 Questions</option>
-                <option value={8}>8 Questions</option>
-                <option value={10}>10 Questions</option>
-                <option value={12}>12 Questions</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5">
-                Timer
-              </label>
-              <select
-                value={timePerQuestion}
-                onChange={(e) => setTimePerQuestion(Number(e.target.value))}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/20 text-sm font-medium text-[#2E2422] focus:outline-none focus:border-[#5B3CE6]"
-              >
-                <option value={15}>15 seconds</option>
-                <option value={20}>20 seconds</option>
-                <option value={30}>30 seconds</option>
-              </select>
+          <div>
+            <label
+              htmlFor="room-topic"
+              className="block text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5"
+            >
+              Topic
+            </label>
+            <select
+              id="room-topic"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value as QuizTopic)}
+              className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#FFF6FB] border-2 border-[#2E2422]/20 text-sm font-semibold text-[#2E2422] focus:outline-none focus:border-[#5B3CE6]"
+            >
+              {QUIZ_TOPICS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <div className="text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5">Difficulty</div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {([
+                { value: 'mixed', label: 'Mixed' },
+                { value: 'easy', label: 'Easy' },
+                { value: 'medium', label: 'Medium' },
+                { value: 'hard', label: 'Hard' },
+              ] as { value: QuizDifficulty; label: string }[]).map((d) => {
+                const active = difficulty === d.value;
+                return (
+                  <button
+                    key={d.value}
+                    type="button"
+                    onClick={() => setDifficulty(d.value)}
+                    aria-pressed={active}
+                    className={`py-2 px-1 rounded-xl text-xs font-bold border-2 transition-colors whitespace-nowrap ${
+                      active
+                        ? 'bg-[#5B2BE0] text-white border-[#2E2422] shadow-[0_2px_0_#2E2422]'
+                        : 'bg-[#FFF6FB] text-[#2E2422]/80 border-[#2E2422]/15 hover:border-[#5B3CE6]/45'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <label className="flex items-center gap-2.5 text-xs sm:text-sm text-[#2E2422]/80 cursor-pointer">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div className="text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5">Questions</div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {[5, 8, 10, 12].map((n) => {
+                  const active = questionCount === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setQuestionCount(n)}
+                      aria-pressed={active}
+                      className={`py-2 rounded-xl text-sm font-mono font-bold border-2 transition-colors ${
+                        active
+                          ? 'bg-[#FFD84D] text-[#2E2422] border-[#2E2422] shadow-[0_2px_0_#2E2422]'
+                          : 'bg-[#FFF6FB] text-[#2E2422]/80 border-[#2E2422]/15 hover:border-[#5B3CE6]/45'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] sm:text-xs font-semibold text-[#2E2422]/70 mb-1.5">Timer per question</div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[15, 20, 30].map((n) => {
+                  const active = timePerQuestion === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setTimePerQuestion(n)}
+                      aria-pressed={active}
+                      className={`py-2 rounded-xl text-sm font-mono font-bold border-2 transition-colors ${
+                        active
+                          ? 'bg-[#FFD84D] text-[#2E2422] border-[#2E2422] shadow-[0_2px_0_#2E2422]'
+                          : 'bg-[#FFF6FB] text-[#2E2422]/80 border-[#2E2422]/15 hover:border-[#5B3CE6]/45'
+                      }`}
+                    >
+                      {n}s
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2.5 text-xs sm:text-sm text-[#2E2422]/80 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={isOpenRoom}
               onChange={(e) => setIsOpenRoom(e.target.checked)}
-              className="w-4 h-4 rounded accent-[#5B3CE6]"
+              className="w-4 h-4 rounded accent-[#5B3CE6] shrink-0"
             />
-            List publicly in Open Lobbies
+            <span className="min-w-0">List publicly in Open Lobbies</span>
           </label>
 
           <button
@@ -905,6 +985,9 @@ export default function MultiplayerHub({
             <Plus className="w-5 h-5" />
             {busy ? 'Creating Room...' : 'Create Room'}
           </button>
+          <p className="text-[11px] text-[#2E2422]/60 text-center leading-relaxed">
+            You can customize your explorer and share the room code in the lobby.
+          </p>
         </div>
       </div>
     </div>
