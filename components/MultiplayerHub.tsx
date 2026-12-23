@@ -7,7 +7,9 @@ import {
   Clock,
   Copy,
   Crown,
+  Globe,
   ListChecks,
+  Lock,
   LogOut,
   Palette,
   Play,
@@ -15,6 +17,7 @@ import {
   RefreshCw,
   Share2,
   Sparkles,
+  UserPlus,
   Users,
   X,
   ArrowRight,
@@ -87,6 +90,7 @@ export default function MultiplayerHub({
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
   const [room, setRoom] = useState<RoomDoc | null>(null);
   const [players, setPlayers] = useState<RoomPlayerDoc[]>([]);
+  const [podiumPrevXp, setPodiumPrevXp] = useState<number | null>(null);
   const recordedRoomRef = useRef<string | null>(null);
   const lastAvatarSyncRef = useRef<string>('');
 
@@ -169,6 +173,7 @@ export default function MultiplayerHub({
       return;
     }
     recordedRoomRef.current = room.roomCode;
+    setPodiumPrevXp(profile.totalScore);
     const won = players.length > 0 && players[0].playerId === user.uid;
     recordGameResult({
       user,
@@ -387,6 +392,8 @@ export default function MultiplayerHub({
         correctCount={myPlayer?.correctCount ?? 0}
         totalQuestions={roomQuestions.length || room.questionCount}
         avatarConfig={avatarConfig}
+        totalScore={profile?.totalScore}
+        previousTotalScore={podiumPrevXp ?? undefined}
         players={players}
         currentUserId={user.uid}
         onPlayAgain={() => {
@@ -402,223 +409,293 @@ export default function MultiplayerHub({
     );
   }
 
-  // --- Active Room: Waiting Lobby ---
+  // --- Active Room: Waiting Game Lobby ---
   if (room && room.status === 'lobby' && user) {
     const readyCount = players.filter((p) => p.isHost || p.isReady).length;
+    const readyPct = players.length > 0 ? Math.round((readyCount / players.length) * 100) : 0;
+    const totalSlots = Math.max(8, Math.ceil(players.length / 4) * 4);
+    const emptySlots = Math.max(0, totalSlots - players.length);
     const settingsChips = [
       { icon: Sparkles, label: room.topic },
       { icon: ListChecks, label: `${room.questionCount} questions` },
       { icon: Clock, label: `${room.timePerQuestion}s timer` },
-      { icon: Users, label: room.isOpen ? 'Public room' : 'Private room' },
+      { icon: room.isOpen ? Globe : Lock, label: room.isOpen ? 'Public room' : 'Private room' },
     ];
     return (
       <>
-        <div className="max-w-5xl mx-auto md:px-6 md:py-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-0 md:py-0 md:mb-6 bg-transparent border-b border-[#2E2422]/20 md:border-b-0">
-            <div>
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#2E2422]/70">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
-                Live Lobby · {room.topic}
-              </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#2E2422] mt-0.5">
-                Share Room Code
-              </h1>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleLeave()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#FFF6FB] md:bg-white border border-[#2E2422]/20 text-[#2E2422] hover:border-rose-300 hover:text-rose-700 transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-              {isHost ? 'Close' : 'Leave'}
-            </button>
+        <div className="relative min-h-[calc(100vh-56px)] md:min-h-[calc(100vh-72px)] overflow-hidden bg-[linear-gradient(160deg,#1B1148_0%,#3B1C7A_45%,#7A2A86_100%)] text-white">
+          {/* Lobby stage lights */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -top-24 -left-20 w-80 h-80 rounded-full bg-[#5B2BE0]/50 blur-3xl" />
+            <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-[#FF5FA8]/30 blur-3xl" />
+            <div className="absolute -bottom-28 left-1/3 w-80 h-80 rounded-full bg-[#FFD84D]/20 blur-3xl" />
+            <div className="absolute top-10 left-1/4 w-2 h-2 rounded-full bg-[#FFE45C]/70" />
+            <div className="absolute top-24 right-1/3 w-1.5 h-1.5 rounded-full bg-white/60" />
+            <div className="absolute bottom-24 left-16 w-1.5 h-1.5 rounded-full bg-[#6EE7F9]/70" />
+            <div className="absolute top-1/2 right-16 w-2 h-2 rounded-full bg-[#FFD84D]/60" />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 md:gap-6 items-stretch">
-            {/* Code + 3D Avatar Spotlight */}
-            <div className="lg:col-span-5 md:rounded-3xl bg-gradient-to-b from-[#B52A6D] to-[#8E3A7A] text-white md:border-[3px] md:border-[#2E2422] md:shadow-[0_6px_0_0_#2E2422] p-5 sm:p-6 flex flex-col gap-4 sm:gap-5 relative overflow-hidden">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#5B2BE0]/35 blur-3xl"
-              />
-              <div className="relative text-center space-y-1.5">
-                <div className="text-xs text-white/85 font-medium">Join Code</div>
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  className="inline-flex items-center gap-3 px-5 py-2.5 sm:px-6 sm:py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-[#2E2422] transition-colors cursor-pointer"
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+            {/* Lobby Top Bar */}
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => void handleLeave()}
+                className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-rose-500/80 border-2 border-white/25 text-white transition-colors shrink-0 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                {isHost ? 'Close' : 'Leave'}
+              </button>
+
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                </span>
+                <h1 className="font-display text-lg sm:text-2xl font-extrabold tracking-tight truncate drop-shadow-[0_2px_0_rgba(10,6,30,0.6)]">
+                  Game Lobby
+                </h1>
+              </div>
+
+              <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border-2 border-white/25 text-xs sm:text-sm font-bold shrink-0">
+                <Users className="w-4 h-4 text-[#FFE45C]" />
+                <span className="font-mono tabular-nums">{players.length}/30</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+              {/* Left: Player Stage + Invite Code */}
+              <div className="lg:col-span-5 xl:col-span-4 space-y-4">
+                <div
+                  className={`relative rounded-3xl overflow-hidden border-[3px] shadow-[0_6px_0_0_#0B0624] transition-colors ${
+                    myPlayer?.isReady || isHost ? 'border-[#FFD84D]' : 'border-[#0B0624]'
+                  }`}
                 >
-                  <span className="font-mono text-3xl sm:text-4xl font-bold tracking-widest text-[#FFE45C]">
-                    {room.roomCode}
-                  </span>
-                  {copiedCode ? (
-                    <Check className="w-5 h-5 text-emerald-300" />
-                  ) : (
-                    <Copy className="w-5 h-5 text-white/85" />
-                  )}
-                </button>
-                <div className="text-xs text-white/80">
-                  {copiedCode ? 'Copied to clipboard!' : 'Tap code to copy for friends'}
+                  <div className="relative h-[260px] sm:h-[320px] bg-[linear-gradient(180deg,#6B3BE6_0%,#2E1A6B_100%)]">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-0 inset-x-0 h-24 bg-[radial-gradient(ellipse_at_center,rgba(255,216,77,0.35)_0%,transparent_70%)]"
+                    />
+                    <Avatar3DCanvas
+                      config={avatarConfig}
+                      className="relative w-full h-full"
+                      interactive
+                      includePedestal
+                      autoSpin
+                      backgroundColor="#3A1F86"
+                    />
+                    <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#1B1148]/80 border border-white/25 text-xs font-bold text-white max-w-[65%]">
+                      <Crown className="w-3.5 h-3.5 text-[#FFE45C] shrink-0" />
+                      <span className="truncate">{displayName}</span>
+                      <span className="px-1.5 py-0.5 rounded-md bg-[#FFD84D] text-[#2E2422] text-[10px] font-extrabold shrink-0">
+                        YOU
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCustomizerOpen(true)}
+                      className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/12 hover:bg-white/25 border-2 border-white/30 text-white backdrop-blur-sm transition-colors cursor-pointer"
+                    >
+                      <Palette className="w-3.5 h-3.5 text-[#FFE45C]" />
+                      Customize
+                    </button>
+                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#1B1148]/75 border border-white/20 text-[11px] font-semibold text-white/85 whitespace-nowrap">
+                      Drag to rotate your explorer
+                    </div>
+                  </div>
+
+                  {/* Ready / Start Action Area */}
+                  <div className="p-4 bg-[#1B1148] border-t-[3px] border-[#0B0624] space-y-3">
+                    {isHost ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleHostStart()}
+                        className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl font-display font-extrabold text-lg bg-[#FFD84D] text-[#2E2422] border-[3px] border-[#0B0624] shadow-[0_4px_0_#0B0624] hover:bg-[#FFE066] active:translate-y-0.5 active:shadow-[0_2px_0_#0B0624] transition-all cursor-pointer"
+                      >
+                        <Play className="w-5 h-5 fill-current" />
+                        Start Quiz
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void togglePlayerReady(room.roomCode, user.uid, !(myPlayer?.isReady))}
+                        className={`w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl font-display font-extrabold text-lg border-[3px] border-[#0B0624] shadow-[0_4px_0_#0B0624] active:translate-y-0.5 active:shadow-[0_2px_0_#0B0624] transition-all cursor-pointer ${
+                          myPlayer?.isReady
+                            ? 'bg-emerald-400 text-[#062E1C] hover:bg-emerald-300'
+                            : 'bg-[#FFD84D] text-[#2E2422] hover:bg-[#FFE066]'
+                        }`}
+                      >
+                        <Check className="w-5 h-5" />
+                        {myPlayer?.isReady ? 'Ready! Waiting for host' : 'Mark Ready'}
+                      </button>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-white/80">
+                        <span>{readyCount} of {players.length} ready</span>
+                        <span>
+                          {players.length <= 1
+                            ? 'Waiting for friends to join'
+                            : isHost
+                              ? 'Start when you are ready'
+                              : 'Host will start the quiz'}
+                        </span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-white/10 border border-white/15 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[linear-gradient(90deg,#34D399_0%,#FFE45C_100%)] transition-all duration-300"
+                          style={{ width: `${readyPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-center pt-1">
+
+                {/* Invite Code Card */}
+                <div className="rounded-3xl bg-white/[0.08] border-2 border-white/20 p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[11px] uppercase tracking-[0.14em] font-bold text-[#FFE45C]">
+                      Invite Code
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyCode}
+                      className="inline-flex items-center gap-2 mt-0.5 cursor-pointer group"
+                      title="Copy room code"
+                    >
+                      <span className="font-mono text-2xl sm:text-3xl font-extrabold tracking-[0.2em] text-white group-hover:text-[#FFE45C] transition-colors">
+                        {room.roomCode}
+                      </span>
+                      {copiedCode ? (
+                        <Check className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300 shrink-0" />
+                      ) : (
+                        <Copy className="w-4 h-4 sm:w-5 sm:h-5 text-white/60 group-hover:text-[#FFE45C] shrink-0" />
+                      )}
+                    </button>
+                    <div className="text-[11px] text-white/65 mt-0.5">
+                      {copiedCode ? 'Copied to clipboard!' : 'Tap the code to copy it for friends'}
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => void handleShareInvite()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-white/10 hover:bg-white/20 border border-[#2E2422] text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-[#FFD84D] text-[#2E2422] border-2 border-[#0B0624] shadow-[0_3px_0_#0B0624] hover:bg-[#FFE066] transition-colors shrink-0 cursor-pointer"
                   >
                     {inviteCopied ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-300" />
+                      <Check className="w-4 h-4" />
                     ) : (
-                      <Share2 className="w-3.5 h-3.5 text-[#FFE45C]" />
+                      <Share2 className="w-4 h-4" />
                     )}
-                    {inviteCopied ? 'Invite copied' : 'Share invite'}
+                    <span className="hidden sm:inline">{inviteCopied ? 'Copied' : 'Share'}</span>
                   </button>
                 </div>
               </div>
 
-              <div className="relative rounded-2xl overflow-hidden border border-[#2E2422] h-[220px] sm:h-[270px]">
-                <Avatar3DCanvas
-                  config={avatarConfig}
-                  className="w-full h-full"
-                  interactive
-                  includePedestal
-                  autoSpin
-                  backgroundColor="#8E3A7A"
-                />
-                <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-[#8E3A7A]/88 border border-[#2E2422] text-[11px] font-semibold text-white/90 truncate max-w-[60%]">
-                  {displayName}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setCustomizerOpen(true)}
-                  className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4] shadow-lg shadow-black/40 transition-colors cursor-pointer"
-                >
-                  <Palette className="w-3.5 h-3.5" />
-                  Customize
-                </button>
-              </div>
-
-              {isHost ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void handleHostStart()}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl font-display font-bold text-base bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#FFE066] transition-colors cursor-pointer"
-                  >
-                    <Play className="w-5 h-5 fill-current" />
-                    Start Quiz ({players.length} {players.length === 1 ? 'player' : 'players'})
-                  </button>
-                  <div className="text-center text-[11px] text-white/80 -mt-1">
-                    {players.length <= 1
-                      ? 'Waiting for friends to join with your code'
-                      : `${readyCount} of ${players.length} players ready`}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void togglePlayerReady(room.roomCode, user.uid, !(myPlayer?.isReady))}
-                    className={`w-full py-3.5 px-5 rounded-xl font-display font-bold text-base transition-colors cursor-pointer ${
-                      myPlayer?.isReady
-                        ? 'bg-emerald-500 text-white hover:bg-emerald-400'
-                        : 'bg-[#5B2BE0] text-white border-2 border-[#2E2422] shadow-[0_3px_0_#2E2422] hover:bg-[#4A1FC4]'
-                    }`}
-                  >
-                    {myPlayer?.isReady ? 'Ready! Waiting for host...' : 'Mark Ready'}
-                  </button>
-                  <div className="text-center text-[11px] text-white/80 -mt-1">
-                    You can customize your character while you wait
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Room Details + Connected Players Roster */}
-            <div className="lg:col-span-7 bg-white/95 md:rounded-3xl md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] px-4 py-5 md:p-6 flex flex-col gap-5">
-              <div className="flex flex-wrap items-center gap-2">
-                {settingsChips.map((chip) => {
-                  const Icon = chip.icon;
-                  return (
-                    <span
-                      key={chip.label}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FFF6FB] border border-[#2E2422]/20 text-[11px] sm:text-xs font-semibold text-[#2E2422]/80"
-                    >
-                      <Icon className="w-3.5 h-3.5 text-[#5B2BE0]" />
-                      {chip.label}
-                    </span>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-display font-bold text-base md:text-lg text-[#2E2422]">
-                  <Users className="w-5 h-5 text-[#5B2BE0]" />
-                  <span>Players in Lobby</span>
-                </div>
-                <span className="font-mono text-sm font-semibold tabular-nums text-[#2E2422]/70">
-                  {players.length} / 30
-                </span>
-              </div>
-
-              {players.length === 0 ? (
-                <div className="text-xs text-[#2E2422]/70">Waiting for players...</div>
-              ) : (
-                <div className="divide-y divide-[#2E2422]/12 md:divide-y-0 md:grid md:grid-cols-2 md:gap-3">
-                  {players.map((p) => {
-                    const isMe = p.playerId === user.uid;
+              {/* Right: Player Slots Board */}
+              <div className="lg:col-span-7 xl:col-span-8 rounded-3xl bg-[#120B35]/70 border-2 border-white/15 p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {settingsChips.map((chip) => {
+                    const Icon = chip.icon;
                     return (
-                      <div
-                        key={p.playerId}
-                        className={`flex items-center gap-3 py-3 md:p-3.5 md:rounded-2xl md:border ${
-                          isMe
-                            ? 'md:bg-[#FFE9F5] md:border-[#5B3CE6]/40'
-                            : 'md:bg-[#FFF6FB] md:border-[#2E2422]/20'
-                        }`}
+                      <span
+                        key={chip.label}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.07] border border-white/15 text-[11px] sm:text-xs font-semibold text-white/90"
                       >
-                        <AvatarBadge config={p.avatarConfig} size="md" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 font-semibold text-[#2E2422] truncate">
-                            <span className="truncate">{p.displayName}</span>
-                            {p.isHost && <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                            {isMe && (
-                              <span className="px-1.5 py-0.5 rounded-md bg-[#5B2BE0]/10 text-[#5B2BE0] text-[10px] font-bold shrink-0">
-                                You
-                              </span>
-                            )}
-                          </div>
-                          <div
-                            className={`text-xs font-medium ${
-                              p.isHost
-                                ? 'text-amber-600'
-                                : p.isReady
-                                  ? 'text-emerald-600'
-                                  : 'text-[#2E2422]/60'
-                            }`}
-                          >
-                            {p.isHost ? 'Host' : p.isReady ? 'Ready' : 'Not ready yet'}
-                          </div>
-                        </div>
-                        {!p.isHost && (
-                          <span
-                            className={`inline-flex items-center justify-center w-7 h-7 rounded-full border shrink-0 ${
-                              p.isReady
-                                ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
-                                : 'bg-[#FFF6FB] border-[#2E2422]/20 text-[#2E2422]/40'
-                            }`}
-                            aria-hidden="true"
-                          >
-                            <Check className="w-4 h-4" />
-                          </span>
-                        )}
-                      </div>
+                        <Icon className="w-3.5 h-3.5 text-[#FFE45C]" />
+                        {chip.label}
+                      </span>
                     );
                   })}
                 </div>
-              )}
+
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-display font-extrabold text-base sm:text-lg text-white">
+                    <Users className="w-5 h-5 text-[#FFE45C]" />
+                    <span>Player Slots</span>
+                  </div>
+                  <span className="font-mono text-xs sm:text-sm font-bold tabular-nums text-white/70">
+                    {players.length} / 30 joined
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
+                  {players.map((p) => {
+                    const isMe = p.playerId === user.uid;
+                    const slotColor = p.isHost
+                      ? 'border-[#FFD84D] bg-[#FFD84D]/10'
+                      : p.isReady
+                        ? 'border-emerald-400/70 bg-emerald-400/[0.08]'
+                        : 'border-white/15 bg-white/[0.05]';
+                    return (
+                      <div
+                        key={p.playerId}
+                        className={`relative rounded-2xl border-2 p-3 flex flex-col items-center text-center gap-2 transition-colors ${
+                          isMe ? 'border-[#FFD84D] bg-[#FFD84D]/15 shadow-[0_0_18px_rgba(255,216,77,0.22)]' : slotColor
+                        }`}
+                      >
+                        {isMe && (
+                          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-[#FFD84D] text-[#2E2422] text-[9px] font-extrabold tracking-wide">
+                            YOU
+                          </span>
+                        )}
+                        <div
+                          className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full p-1 border-2 ${
+                            p.isHost
+                              ? 'border-[#FFD84D] bg-[#FFD84D]/20'
+                              : p.isReady
+                                ? 'border-emerald-400 bg-emerald-400/15'
+                                : 'border-white/25 bg-white/10'
+                          }`}
+                        >
+                          <AvatarBadge
+                            config={p.avatarConfig}
+                            size="md"
+                            className="!w-full !h-full !rounded-full !border-0"
+                          />
+                          {p.isHost && (
+                            <span className="absolute -top-2 -right-1 w-6 h-6 rounded-full bg-[#FFD84D] border-2 border-[#0B0624] flex items-center justify-center">
+                              <Crown className="w-3.5 h-3.5 text-[#2E2422]" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 w-full">
+                          <div className="text-xs sm:text-sm font-bold truncate text-white">
+                            {p.displayName}
+                          </div>
+                          <div
+                            className={`mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              p.isHost
+                                ? 'bg-[#FFD84D]/20 text-[#FFE45C]'
+                                : p.isReady
+                                  ? 'bg-emerald-400/20 text-emerald-300'
+                                  : 'bg-white/10 text-white/60'
+                            }`}
+                          >
+                            {p.isHost ? 'Host' : p.isReady ? 'Ready' : 'Not ready'}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {Array.from({ length: emptySlots }).map((_, i) => (
+                    <button
+                      key={`empty-${i}`}
+                      type="button"
+                      onClick={handleCopyCode}
+                      title="Copy invite code"
+                      className="rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] p-3 flex flex-col items-center justify-center text-center gap-2 min-h-[136px] hover:border-[#FFD84D]/60 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                    >
+                      <span className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-dashed border-white/25 flex items-center justify-center text-white/45">
+                        <UserPlus className="w-6 h-6" />
+                      </span>
+                      <span className="text-[11px] font-semibold text-white/50 leading-tight">
+                        Open slot<br />Tap to copy code
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -3,8 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from 'motion/react';
-import { Award, CheckCircle2, Flame, RotateCcw, Sparkles, Trophy, ArrowRight } from 'lucide-react';
+import { Award, CheckCircle2, Flame, RotateCcw, Sparkles, Star, Trophy, ArrowRight } from 'lucide-react';
 import { playVictorySound } from '@/lib/sound';
+import { getLevelProgress } from '@/lib/levels';
 import type { AvatarConfig, RoomPlayerDoc } from '@/lib/types';
 import AvatarBadge from './AvatarBadge';
 import ConfettiCanvas from './ConfettiCanvas';
@@ -24,6 +25,8 @@ interface PodiumSummaryProps {
   avatarConfig: AvatarConfig;
   streakBonus?: number;
   xpMultiplier?: number;
+  totalScore?: number;
+  previousTotalScore?: number;
   players?: RoomPlayerDoc[];
   currentUserId?: string;
   onPlayAgain: () => void;
@@ -40,6 +43,8 @@ export default function PodiumSummary({
   avatarConfig,
   streakBonus,
   xpMultiplier = 1,
+  totalScore,
+  previousTotalScore,
   players,
   currentUserId,
   onPlayAgain,
@@ -53,6 +58,12 @@ export default function PodiumSummary({
   const clearTimerRef = useRef<number | null>(null);
 
   const accuracy = Math.round((correctCount / Math.max(1, totalQuestions)) * 100);
+  const levelProgress = typeof totalScore === 'number' ? getLevelProgress(totalScore) : null;
+  const levelBefore =
+    typeof totalScore === 'number' && typeof previousTotalScore === 'number'
+      ? getLevelProgress(previousTotalScore).level
+      : null;
+  const didLevelUp = levelBefore !== null && levelProgress !== null && levelProgress.level > levelBefore;
   const sortedPlayers = players
     ? [...players].sort((a, b) => b.score - a.score || b.correctCount - a.correctCount)
     : [];
@@ -225,6 +236,60 @@ export default function PodiumSummary({
                   </div>
                 </div>
               </div>
+
+              {levelProgress && (
+                <div
+                  className={`mb-5 rounded-2xl px-3.5 py-3 border-2 ${
+                    didLevelUp
+                      ? 'bg-[#FFD84D] text-[#2E2422] border-[#2E2422] shadow-[0_3px_0_#2E2422]'
+                      : 'bg-white/10 border-white/15 text-white'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`inline-flex items-center justify-center w-8 h-8 rounded-xl border-2 border-[#2E2422] shrink-0 ${
+                          didLevelUp ? 'bg-[#D93A86] text-white' : 'bg-[#FFD84D] text-[#5B2BE0]'
+                        }`}
+                      >
+                        <Star className="w-4 h-4" fill="currentColor" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-display font-extrabold text-sm sm:text-base truncate">
+                          {didLevelUp
+                            ? `Level Up! Level ${levelProgress.level}`
+                            : `Level ${levelProgress.level} · ${levelProgress.title}`}
+                        </div>
+                        <div className={`text-[11px] ${didLevelUp ? 'text-[#2E2422]/75' : 'text-white/80'}`}>
+                          {didLevelUp
+                            ? `New title: ${levelProgress.title}`
+                            : levelProgress.isMaxLevel
+                              ? 'Max level reached!'
+                              : `${levelProgress.xpRemaining.toLocaleString()} XP to Level ${levelProgress.level + 1}`}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="font-mono text-[11px] font-bold tabular-nums shrink-0">
+                      {levelProgress.isMaxLevel ? 'MAX' : `${Math.round(levelProgress.progressPct)}%`}
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-2 h-2 rounded-full overflow-hidden ${
+                      didLevelUp ? 'bg-[#2E2422]/15' : 'bg-white/15'
+                    }`}
+                  >
+                    <div
+                      className="h-full rounded-full transition-[width] duration-500"
+                      style={{
+                        width: `${levelProgress.progressPct}%`,
+                        background: didLevelUp
+                          ? 'linear-gradient(90deg,#5B2BE0 0%,#D93A86 100%)'
+                          : 'linear-gradient(90deg,#FFD84D 0%,#6EE7F9 100%)',
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
 
               {sortedPlayers.length > 0 && (
                 <div>

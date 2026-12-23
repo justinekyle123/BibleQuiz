@@ -18,6 +18,7 @@ import { recordGameResult } from '@/lib/quizService';
 import { getStreakMultiplier } from '@/lib/streakRewards';
 import type { BibleQuestion, QuizTopic } from '@/lib/types';
 import { useAuth } from './AuthProvider';
+import LevelProgressCard from './LevelProgressCard';
 import QuizArena from './QuizArena';
 
 interface FocusPlayPageProps {
@@ -200,6 +201,16 @@ export default function FocusPlayPage({ initialTopic, initialCount }: FocusPlayP
                 </div>
               </div>
             </div>
+
+            {profile && (
+              <LevelProgressCard
+                totalScore={profile.totalScore}
+                title="Level Progress"
+                tone="dark"
+                showRewards={false}
+                className="text-left"
+              />
+            )}
 
             <div className="flex flex-col sm:flex-row gap-2.5">
               <button

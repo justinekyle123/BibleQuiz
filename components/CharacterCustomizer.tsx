@@ -123,6 +123,118 @@ const PROP_ICONS: Record<PropStyle, React.ComponentType<{ className?: string }>>
   scroll: ScrollText,
 };
 
+function HairGlyph({ id, className }: { id: HairStyle; className?: string }) {
+  const hair = '#4A2F22';
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true" fill="none">
+      <circle cx="20" cy="23" r="10" fill="#FFE7C2" stroke="#2E2422" strokeWidth="2" />
+      {id === 'short' && (
+        <path d="M9.5 22a10.5 10.5 0 0 1 21 0l-2.5 0a8 8 0 0 0-16 0z" fill={hair} />
+      )}
+      {id === 'curls' && (
+        <g fill={hair}>
+          <circle cx="12" cy="15" r="4.2" />
+          <circle cx="20" cy="11.5" r="5" />
+          <circle cx="28" cy="15" r="4.2" />
+          <circle cx="15.5" cy="19" r="3.6" />
+          <circle cx="24.5" cy="19" r="3.6" />
+        </g>
+      )}
+      {id === 'flowing' && (
+        <g fill={hair}>
+          <path d="M9.5 22a10.5 10.5 0 0 1 21 0l-2.5 0a8 8 0 0 0-16 0z" />
+          <path d="M9 22h4v11a2 2 0 0 1-4 0z" />
+          <path d="M27 22h4v11a2 2 0 0 1-4 0z" />
+        </g>
+      )}
+      {id === 'braids' && (
+        <g fill={hair}>
+          <path d="M9.5 22a10.5 10.5 0 0 1 21 0l-2.5 0a8 8 0 0 0-16 0z" />
+          <circle cx="9" cy="26" r="3" />
+          <circle cx="9" cy="31" r="2.4" />
+          <circle cx="31" cy="26" r="3" />
+          <circle cx="31" cy="31" r="2.4" />
+        </g>
+      )}
+      {id === 'tuft' && (
+        <g fill={hair}>
+          <path d="M9.5 22a10.5 10.5 0 0 1 21 0l-2.5 0a8 8 0 0 0-16 0z" />
+          <path d="M18 11.5c1-4 4-6 5.5-2.5-2 .3-3.2 1.4-3.6 3z" />
+        </g>
+      )}
+      {id === 'bald' && (
+        <path d="M14 16c2-2 5-2.6 7-2.2" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
+      )}
+      <circle cx="16.5" cy="23.5" r="1.2" fill="#2E2422" />
+      <circle cx="23.5" cy="23.5" r="1.2" fill="#2E2422" />
+      <path d="M17.5 27.5q2.5 1.8 5 0" stroke="#2E2422" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function OutfitGlyph({ id, className }: { id: OutfitStyle; className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true" fill="none">
+      {id === 'tunic' && (
+        <g>
+          <path d="M13 9l7 3 7-3 6 5-3 5-3-2v15H13V17l-3 2-3-5z" fill="#7C5CE6" stroke="#2E2422" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M13 24h14" stroke="#FFD84D" strokeWidth="2.4" />
+        </g>
+      )}
+      {id === 'robe' && (
+        <g>
+          <path d="M14 9l6 3 6-3 5 4-2 5-2-1.5V33H13V16.5L11 18l-2-5z" fill="#4C7BE6" stroke="#2E2422" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M20 12v21" stroke="#FFD84D" strokeWidth="2.2" />
+        </g>
+      )}
+      {id === 'shepherd' && (
+        <g>
+          <path d="M13 9l7 3 7-3 6 5-3 5-3-2v15H13V17l-3 2-3-5z" fill="#3BAE8C" stroke="#2E2422" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M14 12l12 17" stroke="#FFE45C" strokeWidth="2.4" />
+        </g>
+      )}
+      {id === 'royal' && (
+        <g>
+          <path d="M13 9l7 3 7-3 6 5-3 5-3-2v15H13V17l-3 2-3-5z" fill="#B44BE0" stroke="#2E2422" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="20" cy="19" r="2.6" fill="#FFD84D" stroke="#2E2422" strokeWidth="1.4" />
+          <path d="M15 32h10" stroke="#FFD84D" strokeWidth="2.2" />
+        </g>
+      )}
+      {id === 'scholar' && (
+        <g>
+          <path d="M14 9l6 3 6-3 5 4-3 6-2-1.5V33H14V17.5L12 19l-3-6z" fill="#2E3A5C" stroke="#2E2422" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M16 10l4 5 4-5" stroke="#6EE7F9" strokeWidth="2.2" strokeLinejoin="round" />
+        </g>
+      )}
+      {id === 'armor' && (
+        <g>
+          <path d="M11 13l5-4 4 3 4-3 5 4 2 4-3 2v14H12V19l-3-2z" fill="#9AA8C7" stroke="#2E2422" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M20 12v21M12 22h16" stroke="#2E2422" strokeWidth="1.6" />
+          <circle cx="20" cy="22" r="2.4" fill="#FFD84D" stroke="#2E2422" strokeWidth="1.4" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+const HAIR_ICONS: Record<HairStyle, React.ComponentType<{ className?: string }>> = {
+  curls: ({ className }) => <HairGlyph id="curls" className={className} />,
+  short: ({ className }) => <HairGlyph id="short" className={className} />,
+  flowing: ({ className }) => <HairGlyph id="flowing" className={className} />,
+  braids: ({ className }) => <HairGlyph id="braids" className={className} />,
+  tuft: ({ className }) => <HairGlyph id="tuft" className={className} />,
+  bald: ({ className }) => <HairGlyph id="bald" className={className} />,
+};
+
+const OUTFIT_ICONS: Record<OutfitStyle, React.ComponentType<{ className?: string }>> = {
+  tunic: ({ className }) => <OutfitGlyph id="tunic" className={className} />,
+  robe: ({ className }) => <OutfitGlyph id="robe" className={className} />,
+  shepherd: ({ className }) => <OutfitGlyph id="shepherd" className={className} />,
+  royal: ({ className }) => <OutfitGlyph id="royal" className={className} />,
+  scholar: ({ className }) => <OutfitGlyph id="scholar" className={className} />,
+  armor: ({ className }) => <OutfitGlyph id="armor" className={className} />,
+};
+
 function configsEqual(a: AvatarConfig, b: AvatarConfig): boolean {
   return (
     a.skinTone === b.skinTone &&
@@ -160,11 +272,11 @@ function CircleSwatchRow({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 mb-2">
-        <span className="text-xs font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">
+        <span className="text-sm font-extrabold text-white drop-shadow-[0_2px_1px_rgba(10,6,40,0.55)]">
           {label}
         </span>
         {activeLabel && (
-          <span className="text-[11px] font-medium text-white/85">{activeLabel}</span>
+          <span className="text-xs font-bold text-white drop-shadow-[0_1px_1px_rgba(10,6,40,0.5)]">{activeLabel}</span>
         )}
       </div>
       <div className="flex flex-wrap gap-2.5">
@@ -233,10 +345,10 @@ function CircleOptionGrid<T extends string>({
 }) {
   return (
     <div>
-      <div className="text-xs font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] mb-2">
+      <div className="text-sm font-extrabold text-white drop-shadow-[0_2px_1px_rgba(10,6,40,0.55)] mb-2">
         {label}
       </div>
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-4 gap-x-2 gap-y-3">
         {items.map((item) => {
           const active = activeId === item.id;
           const Icon: React.ComponentType<{ className?: string }> | undefined = icons?.[item.id];
@@ -260,44 +372,51 @@ function CircleOptionGrid<T extends string>({
               }
               aria-label={`${label}: ${item.label}${locked && lockReq ? ` (locked, ${lockReq.requiredDays}-day streak)` : ''}`}
               aria-pressed={active}
-              className={`relative aspect-square w-full rounded-full flex flex-col items-center justify-center text-center transition-transform duration-150 p-1 border-2 ${
-                active
-                  ? 'bg-[#FFF3D6] border-[#FFD84D] scale-105 ring-4 ring-[#FFD84D]/70 shadow-[0_3px_0_rgba(46,36,34,0.35)]'
-                  : locked
-                    ? 'bg-white/60 border-white/60 border-dashed opacity-70 hover:opacity-90'
-                    : 'bg-[#F9F3E6] border-white/80 hover:scale-105 hover:bg-white'
-              }`}
+              className="group flex flex-col items-center gap-1.5 min-w-0 cursor-pointer"
             >
-              {Icon ? (
-                <Icon
-                  className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                    active ? 'text-[#B45309]' : locked ? 'text-[#2E2422]/50' : 'text-[#3B4C7A]'
-                  }`}
-                />
-              ) : (
-                <span
-                  className={`text-[9px] sm:text-[10px] font-bold leading-tight line-clamp-2 px-0.5 ${
-                    active ? 'text-[#7C3A08]' : locked ? 'text-[#2E2422]/50' : 'text-[#2E2422]'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              )}
-              {Icon && (
-                <span
-                  className={`mt-0.5 text-[8px] sm:text-[9px] font-bold leading-none line-clamp-1 px-0.5 w-full ${
-                    active ? 'text-[#7C3A08]' : locked ? 'text-[#2E2422]/50' : 'text-[#2E2422]/80'
-                  }`}
-                >
-                  {item.label}
-                </span>
-              )}
-              {locked && lockReq && (
-                <span className="absolute -top-1 -right-1 inline-flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[8px] font-bold text-amber-800 leading-none">
-                  <Lock className="w-2 h-2" />
-                  {lockReq.requiredDays}d
-                </span>
-              )}
+              <span
+                className={`relative w-full max-w-[68px] aspect-square rounded-full flex items-center justify-center border-2 transition-all duration-150 ${
+                  active
+                    ? 'bg-[#FFE45C] border-white scale-105 ring-4 ring-[#FFD84D]/60 shadow-[0_4px_0_rgba(46,36,34,0.35)]'
+                    : locked
+                      ? 'bg-white/55 border-white/60 border-dashed opacity-70 group-hover:opacity-90'
+                      : 'bg-[#FFF8EA] border-white/80 group-hover:scale-105 group-hover:bg-white'
+                }`}
+              >
+                {Icon && (
+                  <Icon
+                    className={`w-6 h-6 sm:w-8 sm:h-8 transition-transform ${
+                      active
+                        ? 'text-[#2E2422]'
+                        : locked
+                          ? 'text-[#2E2422]/45'
+                          : 'text-[#2E2422]/85 group-hover:scale-110'
+                    }`}
+                  />
+                )}
+                {active && (
+                  <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#2E2422] border-2 border-white flex items-center justify-center">
+                    <Check className="w-3 h-3 text-[#FFE45C]" />
+                  </span>
+                )}
+                {locked && lockReq && (
+                  <span className="absolute -top-1 -right-1 inline-flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-[8px] font-bold text-amber-800 leading-none">
+                    <Lock className="w-2 h-2" />
+                    {lockReq.requiredDays}d
+                  </span>
+                )}
+              </span>
+              <span
+                className={`w-full text-[11px] font-extrabold leading-tight text-center line-clamp-2 transition-colors drop-shadow-[0_1px_1px_rgba(10,6,40,0.55)] ${
+                  active
+                    ? 'text-[#FFE45C]'
+                    : locked
+                      ? 'text-white/75'
+                      : 'text-white'
+                }`}
+              >
+                {item.label}
+              </span>
             </button>
           );
         })}
@@ -476,27 +595,23 @@ export default function CharacterCustomizer({
     <div
       className={
         embedded
-          ? 'max-w-6xl mx-auto px-3 py-4 sm:px-5 sm:py-6'
-          : 'max-w-6xl mx-auto px-3 py-4 sm:px-6 md:py-8'
+          ? 'relative overflow-hidden bg-[linear-gradient(160deg,#4A2BC2_0%,#2F4FC9_55%,#2B2F8F_100%)] text-white px-3 py-4 sm:px-5 sm:py-6'
+          : 'relative overflow-hidden bg-[linear-gradient(160deg,#4A2BC2_0%,#2F4FC9_55%,#2B2F8F_100%)] text-white -mt-14 md:-mt-[72px] pt-16 md:pt-[88px] pb-6'
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-5 items-stretch">
-        {/* Left: big 3D scene with title and pedestal */}
-        <div className="lg:col-span-7 relative rounded-3xl overflow-hidden border-[3px] border-[#2E2422] shadow-[0_6px_0_0_#2E2422] h-[380px] sm:h-[480px] lg:h-[600px]">
-          {/* Painted backdrop */}
-          <div
-            className="absolute inset-0 transition-colors duration-300"
-            style={{
-              background: `linear-gradient(160deg, #A9DCF7 0%, ${activeTheme.bg} 55%, #4C86CC 100%)`,
-            }}
-          />
-          <div className="absolute -left-16 top-10 w-56 h-56 rounded-full bg-[#F58BD0]/45 blur-3xl" />
-          <div className="absolute right-0 top-0 w-64 h-64 rounded-full bg-[#6EE7F9]/45 blur-3xl" />
-          <div className="absolute left-1/4 bottom-0 w-72 h-40 rounded-full bg-[#FFD84D]/30 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-20 top-20 w-72 h-72 rounded-full bg-[#F58BD0]/35 blur-3xl" />
+        <div className="absolute -right-16 top-0 w-80 h-80 rounded-full bg-[#6EE7F9]/30 blur-3xl" />
+        <div className="absolute left-1/3 bottom-0 w-80 h-56 rounded-full bg-[#FFD84D]/20 blur-3xl" />
+      </div>
 
+      <div className="relative max-w-6xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-12 lg:gap-6 items-stretch">
+        {/* Left: big 3D explorer stage */}
+        <div className="lg:col-span-7 relative h-[380px] sm:h-[480px] lg:h-[600px]">
           <Avatar3DCanvas
             config={avatarConfig}
-            className="absolute inset-0 w-full h-full"
+            className="w-full h-full"
             interactive
             includePedestal
             autoSpin={autoSpin}
@@ -510,14 +625,17 @@ export default function CharacterCustomizer({
           />
 
           {/* Title */}
-          <h1 className="absolute top-4 sm:top-5 left-1/2 -translate-x-1/2 pointer-events-none font-display text-xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_0_rgba(30,58,110,0.55)] whitespace-nowrap">
+          <h1 className="absolute top-3 sm:top-4 left-1/2 -translate-x-1/2 pointer-events-none font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_2px_rgba(10,6,40,0.65)] whitespace-nowrap">
             Choose an Explorer
           </h1>
 
-          {/* Name pill */}
-          <div className="absolute top-16 sm:top-20 left-3 sm:left-4 max-w-[62%]">
-            <label htmlFor="player-display-name" className="sr-only">
-              Display Name
+          {/* Name and current look */}
+          <div className="absolute top-14 sm:top-20 left-1/2 -translate-x-1/2 sm:left-2 sm:translate-x-0 w-[86%] sm:w-auto sm:max-w-[55%]">
+            <label
+              htmlFor="player-display-name"
+              className="block text-[11px] font-extrabold uppercase tracking-wider text-white drop-shadow-[0_1px_1px_rgba(10,6,40,0.6)] mb-0.5"
+            >
+              Player Name
             </label>
             <input
               id="player-display-name"
@@ -529,16 +647,16 @@ export default function CharacterCustomizer({
                 setNameEdited(e.target.value);
                 setSavedToast(false);
               }}
-              placeholder="Player name"
-              className="w-full px-3 py-1.5 rounded-full bg-[#17305C]/55 text-white placeholder:text-white/70 text-xs sm:text-sm font-semibold border border-white/40 focus:outline-none focus:border-[#FFD84D] focus:bg-[#17305C]/75"
+              placeholder="Enter your name"
+              className="w-full px-2 py-1.5 rounded-lg bg-[#110C33]/70 text-white placeholder:text-white/75 text-sm sm:text-base font-bold border-2 border-white/60 focus:outline-none focus:border-[#FFD84D]"
             />
-            <div className="mt-1 pl-2 hidden sm:block text-[11px] font-medium text-white/90 drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] truncate">
+            <div className="mt-1 text-xs font-semibold text-white drop-shadow-[0_1px_1px_rgba(10,6,40,0.6)] truncate">
               {summaryText}
             </div>
           </div>
 
-          {/* Stage action dock */}
-          <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 px-1.5 py-1.5 rounded-full bg-[#17305C]/60 border border-white/35 max-w-[94%] overflow-x-auto no-scrollbar">
+          {/* Stage action row */}
+          <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 max-w-[94%] overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => {
@@ -547,8 +665,10 @@ export default function CharacterCustomizer({
               }}
               title={autoSpin ? 'Pause spin' : 'Spin'}
               aria-label={autoSpin ? 'Pause spin' : 'Spin'}
-              className={`p-2 rounded-full transition-colors shrink-0 ${
-                autoSpin ? 'bg-[#FFD84D] text-[#2E2422]' : 'text-white hover:bg-white/15'
+              className={`p-2.5 rounded-full transition-colors shrink-0 border-2 ${
+                autoSpin
+                  ? 'bg-[#FFD84D] text-[#2E2422] border-[#2E2422]'
+                  : 'bg-[#110C33]/65 text-white border-white/50 hover:bg-[#110C33]/85'
               }`}
             >
               <RotateCw className="w-4 h-4" />
@@ -562,7 +682,7 @@ export default function CharacterCustomizer({
               }}
               title="Change camera angle"
               aria-label="Change camera angle"
-              className="p-2 rounded-full text-white hover:bg-white/15 transition-colors shrink-0"
+              className="p-2.5 rounded-full bg-[#110C33]/65 text-white border-2 border-white/50 hover:bg-[#110C33]/85 transition-colors shrink-0"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -575,11 +695,10 @@ export default function CharacterCustomizer({
               }}
               title="Change backdrop"
               aria-label="Change backdrop"
-              className="p-2 rounded-full text-white hover:bg-white/15 transition-colors shrink-0"
+              className="p-2.5 rounded-full bg-[#110C33]/65 text-white border-2 border-white/50 hover:bg-[#110C33]/85 transition-colors shrink-0"
             >
               <Sparkles className="w-4 h-4" />
             </button>
-            <span className="w-px h-5 bg-white/30 shrink-0" />
             {pose !== 'wave' && (
               <button
                 type="button"
@@ -589,7 +708,7 @@ export default function CharacterCustomizer({
                 }}
                 title="Wave pose"
                 aria-label="Wave pose"
-                className="p-2 rounded-full text-white hover:bg-white/15 transition-colors shrink-0"
+                className="p-2.5 rounded-full bg-[#110C33]/65 text-white border-2 border-white/50 hover:bg-[#110C33]/85 transition-colors shrink-0"
               >
                 <Hand className="w-4 h-4" />
               </button>
@@ -599,7 +718,7 @@ export default function CharacterCustomizer({
               onClick={handleRandomize}
               title="Random look"
               aria-label="Random look"
-              className="p-2 rounded-full text-white hover:bg-white/15 transition-colors shrink-0"
+              className="p-2.5 rounded-full bg-[#110C33]/65 text-white border-2 border-white/50 hover:bg-[#110C33]/85 transition-colors shrink-0"
             >
               <Shuffle className="w-4 h-4" />
             </button>
@@ -608,17 +727,17 @@ export default function CharacterCustomizer({
               onClick={handleSnapshot}
               title="Download PNG portrait"
               aria-label="Download PNG portrait"
-              className="p-2 rounded-full text-white hover:bg-white/15 transition-colors shrink-0"
+              className="p-2.5 rounded-full bg-[#110C33]/65 text-white border-2 border-white/50 hover:bg-[#110C33]/85 transition-colors shrink-0"
             >
               {snapshotDone ? <Check className="w-4 h-4 text-emerald-300" /> : <Camera className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Right: frosted customization panel */}
-        <div className="lg:col-span-5 mt-4 lg:mt-0 rounded-3xl bg-white/25 backdrop-blur-xl border-2 border-white/60 shadow-[0_8px_30px_rgba(23,48,92,0.28)] p-3 sm:p-4 flex flex-col gap-3 lg:h-[600px]">
-          {/* Tab pill bar */}
-          <div className="grid grid-cols-5 gap-1 p-1 rounded-full bg-[#17305C]/35">
+        {/* Right: customization controls, floating on the scene */}
+        <div className="lg:col-span-5 mt-4 lg:mt-0 flex flex-col gap-4 lg:h-[600px]">
+          {/* Tabs */}
+          <div className="grid grid-cols-5 gap-1.5">
             {TABS.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
@@ -631,13 +750,13 @@ export default function CharacterCustomizer({
                     setLockNotice(null);
                     setTab(t.id);
                   }}
-                  className={`flex items-center justify-center gap-1 py-2 px-1 rounded-full text-[10px] sm:text-xs font-bold transition-colors whitespace-nowrap ${
+                  className={`flex items-center justify-center gap-1 py-2 px-1 rounded-xl text-[11px] sm:text-sm font-extrabold transition-colors whitespace-nowrap border-2 ${
                     active
-                      ? 'bg-white text-[#1E3A6E] shadow-sm'
-                      : 'text-white/90 hover:bg-white/15'
+                      ? 'bg-[#FFD84D] text-[#2E2422] border-[#2E2422] shadow-[0_3px_0_#2E2422]'
+                      : 'bg-[#110C33]/50 text-white border-white/50 hover:bg-[#110C33]/75'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   <span className="hidden sm:inline">{t.label}</span>
                 </button>
               );
@@ -645,11 +764,11 @@ export default function CharacterCustomizer({
           </div>
 
           {/* Options */}
-          <div className="flex-1 overflow-y-auto no-scrollbar space-y-4 pr-0.5">
+          <div className="flex-1 overflow-y-auto no-scrollbar space-y-5 pr-0.5">
             {tab === 'appearance' && (
               <>
                 <div>
-                  <div className="text-xs font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] mb-2">
+                  <div className="text-sm font-extrabold text-white drop-shadow-[0_2px_1px_rgba(10,6,40,0.55)] mb-2">
                     Presets
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -661,10 +780,10 @@ export default function CharacterCustomizer({
                           type="button"
                           onClick={() => handlePreset(preset.config)}
                           title={preset.name}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-colors border-2 ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold transition-colors border-2 ${
                             active
-                              ? 'bg-[#FFD84D] text-[#2E2422] border-white'
-                              : 'bg-white/35 text-white border-white/40 hover:bg-white/55 hover:text-[#1E3A6E]'
+                              ? 'bg-[#FFD84D] text-[#2E2422] border-[#2E2422]'
+                              : 'bg-[#110C33]/55 text-white border-white/55 hover:bg-[#110C33]/80'
                           }`}
                         >
                           <span
@@ -681,6 +800,7 @@ export default function CharacterCustomizer({
                   label="Hair Style"
                   items={HAIR_STYLES}
                   activeId={avatarConfig.hairStyle}
+                  icons={HAIR_ICONS}
                   onPick={(v) => updateField('hairStyle', v)}
                 />
                 <CircleSwatchRow
@@ -704,6 +824,7 @@ export default function CharacterCustomizer({
                   label="Outfit Style"
                   items={OUTFIT_STYLES}
                   activeId={avatarConfig.outfitStyle}
+                  icons={OUTFIT_ICONS}
                   onPick={(v) => updateField('outfitStyle', v)}
                 />
                 <CircleSwatchRow
@@ -799,16 +920,16 @@ export default function CharacterCustomizer({
           </div>
 
           {/* Footer actions */}
-          <div className="pt-3 border-t border-white/40 space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-medium text-white/90 px-1">
-              <span>
+          <div className="pt-3 border-t-2 border-white/30 space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-white px-0.5">
+              <span className="drop-shadow-[0_1px_1px_rgba(10,6,40,0.5)]">
                 {isDirty ? 'Unsaved changes' : savedToast ? 'All changes saved' : 'Ready'}
               </span>
               {!user && (
                 <button
                   type="button"
                   onClick={() => void signInWithGoogle()}
-                  className="font-bold text-white underline decoration-white/60 hover:decoration-white"
+                  className="font-bold text-[#FFE45C] underline decoration-[#FFE45C]/70 hover:decoration-[#FFE45C]"
                 >
                   Sign in to sync
                 </button>
@@ -818,7 +939,7 @@ export default function CharacterCustomizer({
               <button
                 type="button"
                 onClick={handlePrevious}
-                className="inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-[#32D5EA] text-[#0F3A5C] border-2 border-white/80 shadow-[0_4px_0_rgba(15,58,92,0.45)] hover:bg-[#25C5DB] active:translate-y-0.5 active:shadow-[0_2px_0_rgba(15,58,92,0.45)] transition-all"
+                className="inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-extrabold text-base bg-[#32D5EA] text-[#0F3A5C] border-2 border-[#2E2422] shadow-[0_4px_0_#2E2422] hover:bg-[#25C5DB] active:translate-y-0.5 active:shadow-[0_2px_0_#2E2422] transition-all"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Previous
@@ -827,7 +948,7 @@ export default function CharacterCustomizer({
                 type="button"
                 onClick={() => void handleSave()}
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-extrabold text-sm sm:text-base bg-[#FFD84D] text-[#2E2422] border-2 border-white/80 shadow-[0_4px_0_rgba(46,36,34,0.45)] hover:bg-[#FFE066] active:translate-y-0.5 active:shadow-[0_2px_0_rgba(46,36,34,0.45)] disabled:opacity-60 transition-all"
+                className="inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl font-display font-extrabold text-base bg-[#FFD84D] text-[#2E2422] border-2 border-[#2E2422] shadow-[0_4px_0_#2E2422] hover:bg-[#FFE066] active:translate-y-0.5 active:shadow-[0_2px_0_#2E2422] disabled:opacity-60 transition-all"
               >
                 {savedToast ? <Check className="w-4 h-4" /> : null}
                 {savedToast ? 'Saved' : saving ? 'Saving...' : 'Done'}
@@ -835,6 +956,7 @@ export default function CharacterCustomizer({
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

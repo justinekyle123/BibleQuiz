@@ -4,7 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LogOut } from 'lucide-react';
 import type { AvatarConfig } from '@/lib/types';
+import { getLevelProgress } from '@/lib/levels';
 import AvatarBadge from './AvatarBadge';
+import LevelBadge from './LevelBadge';
 
 export interface NavMenuItem {
   label: string;
@@ -16,6 +18,7 @@ export interface NavMenuItem {
 interface NavAvatarMenuProps {
   displayName: string;
   avatarConfig: AvatarConfig;
+  totalScore?: number;
   items: NavMenuItem[];
   onSignOut: () => void;
 }
@@ -23,10 +26,12 @@ interface NavAvatarMenuProps {
 export default function NavAvatarMenu({
   displayName,
   avatarConfig,
+  totalScore,
   items,
   onSignOut,
 }: NavAvatarMenuProps) {
   const [open, setOpen] = useState(false);
+  const levelProgress = typeof totalScore === 'number' ? getLevelProgress(totalScore) : null;
   const rootRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -75,7 +80,29 @@ export default function NavAvatarMenu({
             <div className="font-display font-bold text-sm text-[#2E2422] truncate">
               {displayName}
             </div>
-            <div className="text-[11px] text-[#2E2422]/60 mt-0.5">Signed in</div>
+            {levelProgress ? (
+              <div className="mt-1.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <LevelBadge xp={levelProgress.totalXp} size="sm" />
+                  <span className="text-[10px] font-mono text-[#2E2422]/60 tabular-nums shrink-0">
+                    {levelProgress.isMaxLevel
+                      ? 'MAX'
+                      : `${levelProgress.xpRemaining.toLocaleString()} XP`}
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-[#EEF0F6] overflow-hidden">
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${levelProgress.progressPct}%`,
+                      background: 'linear-gradient(90deg,#5B2BE0 0%,#D93A86 55%,#FFD84D 100%)',
+                    }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="text-[11px] text-[#2E2422]/60 mt-0.5">Signed in</div>
+            )}
           </div>
 
           <div className="py-1.5">

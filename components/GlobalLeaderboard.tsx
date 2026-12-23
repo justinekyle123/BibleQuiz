@@ -6,6 +6,7 @@ import { fetchGlobalLeaderboard } from '@/lib/quizService';
 import type { LeaderboardEntry } from '@/lib/types';
 import { useAuth } from './AuthProvider';
 import AvatarBadge from './AvatarBadge';
+import LevelProgressCard from './LevelProgressCard';
 import RankBadge from './RankBadge';
 import RankLadder from './RankLadder';
 import RankProgressCard from './RankProgressCard';
@@ -127,11 +128,14 @@ export default function GlobalLeaderboard() {
       )}
 
       {!loading || entries.length > 0 ? (
-        <div className="px-4 md:px-0 mt-4 md:mt-0 md:mb-6 grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
+        <div className="px-4 md:px-0 mt-4 md:mt-0 md:mb-3 grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
           {myScore !== null ? (
-            <RankProgressCard score={myScore} title="Your Rank" />
+            <>
+              <RankProgressCard score={myScore} title="Your Rank" />
+              <LevelProgressCard totalScore={myScore} title="Level Progress" />
+            </>
           ) : (
-            <div className="rounded-3xl bg-white/95 border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="lg:col-span-2 rounded-3xl bg-white/95 border-[3px] border-[#2E2422] shadow-[0_5px_0_0_#2E2422] p-5 sm:p-6 flex flex-col justify-between gap-4">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2E2422]/70">
                   Your Rank
@@ -153,9 +157,14 @@ export default function GlobalLeaderboard() {
               </button>
             </div>
           )}
-          <RankLadder score={myScore} />
         </div>
       ) : null}
+
+      {(myScore !== null || (!loading || entries.length > 0)) && (
+        <div className="px-4 md:px-0 mt-3 md:mt-0 md:mb-6">
+          <RankLadder score={myScore} />
+        </div>
+      )}
 
       {loading && entries.length === 0 ? (
         <div className="md:rounded-3xl bg-white/95 md:border-[3px] md:border-[#2E2422] md:shadow-[0_5px_0_0_#2E2422] p-12 text-center text-[#2E2422]/70 text-sm">

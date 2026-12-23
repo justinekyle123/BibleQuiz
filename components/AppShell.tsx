@@ -17,6 +17,7 @@ import {
   ScrollText,
   Sparkles,
   Swords,
+  Star,
   Trophy,
   User,
   Users,
@@ -27,6 +28,7 @@ import { useHideOnScroll } from '@/hooks/useHideOnScroll';
 import { QUIZ_TOPICS, selectQuizQuestions } from '@/lib/questions';
 import { recordGameResult } from '@/lib/quizService';
 import { getStreakMultiplier, recordGuestDailyCompletion } from '@/lib/streakRewards';
+import { getLevelProgress } from '@/lib/levels';
 import type { AppView, BibleQuestion, QuizTopic } from '@/lib/types';
 import { useAuth } from './AuthProvider';
 import CharacterCustomizer from './CharacterCustomizer';
@@ -36,6 +38,7 @@ import GlobalLeaderboard from './GlobalLeaderboard';
 import MultiplayerHub from './MultiplayerHub';
 import NavAvatarMenu from './NavAvatarMenu';
 import QuizArena from './QuizArena';
+import LevelBadge from './LevelBadge';
 import RankBadge from './RankBadge';
 import PodiumSummary from './PodiumSummary';
 
@@ -89,6 +92,8 @@ interface SoloSummary {
   streakBonus?: number;
   xpMultiplier?: number;
   topic: QuizTopic;
+  totalScore?: number;
+  previousTotalScore?: number;
 }
 
 export default function AppShell({ initialView = 'play' }: { initialView?: AppView }) {
@@ -147,8 +152,12 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
 
     let streakBonus: number | undefined = undefined;
     const activeMult = getStreakMultiplier(profile?.currentStreak ?? 0);
+    let previousTotalScore: number | undefined = undefined;
+    let totalScore: number | undefined = undefined;
 
     if (user && profile) {
+      previousTotalScore = profile.totalScore;
+      totalScore = profile.totalScore;
       try {
         const updated = await recordGameResult({
           user,
@@ -160,6 +169,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
           isDaily: session.isDaily && session.isRankedDaily,
         });
         setProfileState(updated);
+        totalScore = updated.totalScore;
         if (session.isDaily) streakBonus = updated.currentStreak;
       } catch {
         // non-fatal; still show summary
@@ -178,6 +188,8 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
       streakBonus,
       xpMultiplier: activeMult,
       topic: session.topic,
+      totalScore,
+      previousTotalScore,
     });
   };
 
@@ -199,6 +211,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
       ? Math.round((profile.correctAnswers / profile.totalQuestionsAnswered) * 100)
       : 0;
   const activeXpMultiplier = getStreakMultiplier(profile?.currentStreak ?? 0);
+  const levelProgress = getLevelProgress(profile?.totalScore ?? 0);
 
   const isImmersiveMode = Boolean(soloSession);
   const scrolledHidden = useHideOnScroll();
@@ -265,6 +278,7 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
               <NavAvatarMenu
                 displayName={displayName}
                 avatarConfig={avatarConfig}
+                totalScore={profile?.totalScore ?? 0}
                 onSignOut={() => void logOut()}
                 items={[
                   { label: 'Daily Challenge', icon: Calendar, onSelect: () => navigate('daily') },
@@ -331,6 +345,8 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
             avatarConfig={avatarConfig}
             streakBonus={soloSummary.streakBonus}
             xpMultiplier={soloSummary.xpMultiplier}
+            totalScore={soloSummary.totalScore}
+            previousTotalScore={soloSummary.previousTotalScore}
             onPlayAgain={() => {
               if (soloSummary.isDaily) {
                 navigate('daily');
@@ -428,8 +444,9 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                       <div className="font-display font-bold text-white text-sm truncate">
                         {displayName}
                       </div>
-                      <div className="mt-1">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <RankBadge score={profile?.totalScore ?? 0} size="sm" onDark />
+                        <LevelBadge xp={profile?.totalScore ?? 0} size="sm" onDark />
                       </div>
                     </div>
                     <button
@@ -489,6 +506,46 @@ export default function AppShell({ initialView = 'play' }: { initialView?: AppVi
                   <div className="font-mono text-base sm:text-xl md:text-2xl font-bold tabular-nums text-[#2E2422] mt-0.5 md:mt-1">
                     {accuracyPct}%
                   </div>
+                </div>
+              </div>
+
+              {/* Level Progress Strip */}
+              <div className="mx-4 md:mx-0 mt-3 md:mt-4 rounded-2xl bg-white/95 md:border-[3px] md:border-[#2E2422] md:shadow-[0_4px_0_0_#2E2422] border border-[#2E2422]/15 px-3.5 py-3 sm:px-5 sm:py-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#FFD84D] border-2 border-[#2E2422] shadow-[0_2px_0_#2E2422] text-[#5B2BE0] shrink-0">
+                      <Star className="w-4 h-4" fill="currentColor" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-display font-extrabold text-sm sm:text-base text-[#2E2422]">
+                          Level {levelProgress.level}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#F5F3FF] text-[#5B2BE0] text-[10px] font-bold">
+                          {levelProgress.title}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[#2E2422]/65">
+                        {levelProgress.isMaxLevel
+                          ? 'Max level reached!'
+                          : `${levelProgress.xpRemaining.toLocaleString()} XP to Level ${levelProgress.level + 1}`}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="font-mono text-[11px] sm:text-xs font-bold text-[#2E2422]/70 tabular-nums shrink-0">
+                    {levelProgress.isMaxLevel
+                      ? `Lv ${levelProgress.level}`
+                      : `${Math.round(levelProgress.progressPct)}%`}
+                  </span>
+                </div>
+                <div className="mt-2.5 h-2.5 rounded-full bg-[#EEF0F6] border border-[#2E2422]/15 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-[width] duration-500"
+                    style={{
+                      width: `${levelProgress.progressPct}%`,
+                      background: 'linear-gradient(90deg,#5B2BE0 0%,#D93A86 55%,#FFD84D 100%)',
+                    }}
+                  />
                 </div>
               </div>
             </section>

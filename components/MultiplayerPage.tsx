@@ -59,6 +59,7 @@ export default function MultiplayerPage() {
   const router = useRouter();
   const {
     user,
+    profile,
     displayName,
     avatarConfig,
     signingIn,
@@ -111,6 +112,7 @@ export default function MultiplayerPage() {
               <NavAvatarMenu
                 displayName={displayName}
                 avatarConfig={avatarConfig}
+                totalScore={profile?.totalScore ?? 0}
                 onSignOut={() => void logOut()}
                 items={[
                   { label: 'Daily Challenge', icon: Calendar, href: '/?view=daily' },
