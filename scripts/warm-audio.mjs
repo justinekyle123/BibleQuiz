@@ -1,6 +1,6 @@
 // Pre-generate built-in narration clips for every quiz question and the
 // "Next question" phrase. Clips are saved to .tts-cache (server disk cache).
-// Usage: node scripts/warm-audio.mjs [langs=en,tl,ceb] [voices=Kore] [base=http://localhost:3016] [concurrency=2]
+// Usage: node scripts/warm-audio.mjs [langs=en,tl,ceb] [voices=Charon] [base=http://localhost:3016] [concurrency=2] [force=0|1]
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -20,9 +20,10 @@ loadEnvLocal();
 const args = process.argv.slice(2);
 const arg = (name, fallback) => args.find((a) => a.startsWith(`${name}=`))?.split('=')[1] ?? fallback;
 const langs = arg('langs', 'en,tl,ceb').split(',').filter(Boolean);
-const voices = arg('voices', 'Kore').split(',').filter(Boolean);
+const voices = arg('voices', 'Charon').split(',').filter(Boolean);
 const base = arg('base', process.env.APP_URL || 'http://localhost:3016');
 const concurrency = Math.max(1, Number(arg('concurrency', '2')) || 2);
+const force = arg('force', '0') === '1';
 
 const questionsSrc = fs.readFileSync('lib/questions.ts', 'utf8');
 const ids = [...questionsSrc.matchAll(/^\s*id: '([^']+)'/gm)].map((m) => m[1]);
@@ -39,7 +40,8 @@ for (const lang of langs) {
 console.log(`Warming ${jobs.length} clips (${ids.length} questions x ${langs.length} langs x ${voices.length} voices). Base: ${base}`);
 
 async function runJob(job) {
-  const qs = new URLSearchParams(job);
+  // [force=1] makes the server skip old clips, so every clip uses the current prompt and voice.
+  const qs = new URLSearchParams(force ? { ...job, force: '1' } : job);
   const res = await fetch(`${base}/api/tts?${qs.toString()}`);
   if (!res.ok) {
     const body = await res.text();

@@ -8,12 +8,14 @@ export interface NarratorVoiceMeta {
   tone: string;
 }
 
+export const DEFAULT_NARRATOR_VOICE: NarratorVoiceId = 'Charon';
+
 export const NARRATOR_VOICES: NarratorVoiceMeta[] = [
-  { id: 'Kore', label: 'Kore', tone: 'Warm & clear guide' },
-  { id: 'Charon', label: 'Charon', tone: 'Deep Scripture reader' },
+  { id: 'Charon', label: 'Charon', tone: 'Deep male Scripture reader' },
+  { id: 'Puck', label: 'Puck', tone: 'Lively male quiz host' },
+  { id: 'Fenrir', label: 'Fenrir', tone: 'Bold male narrator' },
+  { id: 'Kore', label: 'Kore', tone: 'Warm & clear female guide' },
   { id: 'Zephyr', label: 'Zephyr', tone: 'Calm storyteller' },
-  { id: 'Puck', label: 'Puck', tone: 'Lively quiz host' },
-  { id: 'Fenrir', label: 'Fenrir', tone: 'Bold narrator' },
 ];
 
 export type NarrationLang = 'en' | 'tl' | 'ceb';
@@ -52,12 +54,12 @@ export function setNarratorEnabled(enabled: boolean): void {
 }
 
 export function getNarratorVoice(): NarratorVoiceId {
-  if (typeof window === 'undefined') return 'Kore';
+  if (typeof window === 'undefined') return DEFAULT_NARRATOR_VOICE;
   try {
     const val = window.localStorage.getItem(NARRATOR_VOICE_KEY);
-    return isValidVoice(val) ? val : 'Kore';
+    return isValidVoice(val) ? val : DEFAULT_NARRATOR_VOICE;
   } catch {
-    return 'Kore';
+    return DEFAULT_NARRATOR_VOICE;
   }
 }
 

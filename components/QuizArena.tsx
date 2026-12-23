@@ -44,6 +44,7 @@ import {
   fetchPhraseNarration,
   fetchQuestionNarration,
   getBrowserCachedClipCount,
+  DEFAULT_NARRATOR_VOICE,
   getNarratorEnabled,
   getNarratorVoice,
   getPhraseText,
@@ -198,7 +199,7 @@ export default function QuizArena({
   const [autoNextLeftByRound, setAutoNextLeftByRound] = useState<Record<number, number>>({});
   const [autoPausedRound, setAutoPausedRound] = useState<number | null>(null);
   const [narratorOn, setNarratorOn] = useState(true);
-  const [narratorVoice, setNarratorVoiceState] = useState<NarratorVoiceId>('Kore');
+  const [narratorVoice, setNarratorVoiceState] = useState<NarratorVoiceId>(DEFAULT_NARRATOR_VOICE);
   const [narratorPrefsReady, setNarratorPrefsReady] = useState(false);
   const [narratorStatus, setNarratorStatus] = useState<
     'idle' | 'loading' | 'playing' | 'blocked' | 'error'

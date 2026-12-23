@@ -20,8 +20,23 @@ const TTS_MODELS = [
 ];
 const TTS_MODEL = TTS_MODELS[0];
 
-const ALLOWED_VOICES = ['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr'] as const;
+const ALLOWED_VOICES = ['Charon', 'Puck', 'Fenrir', 'Kore', 'Zephyr'] as const;
 type AllowedVoice = (typeof ALLOWED_VOICES)[number];
+const DEFAULT_VOICE: AllowedVoice = 'Charon';
+
+// Bump this when the narrator prompt changes so old clips are not served from cache.
+const PROMPT_VERSION = 'male-narrator-v3';
+
+// Gemini 3.8 TTS models speak the text verbatim and take the delivery style from
+// `speechMetadata.style`. Older models read the style prefix as direction.
+const STYLE_METADATA_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+
+// Style direction for the narrator. Keep it short and plain.
+const NARRATOR_STYLE: Record<AppLanguage, string> = {
+  en: 'Warm, confident male Bible quiz narrator. Clear American English, friendly quiz-host tone, steady pace, hopeful energy, brief pauses at punctuation.',
+  tl: 'Warm, confident male Filipino quiz host. Native Tagalog (Filipino) speaker with natural, fluent pronunciation, vowel sounds, and word stress. Conversational, steady, clear pace, brief pauses at punctuation.',
+  ceb: 'Warm, confident male Filipino quiz host. Native Cebuano (Bisaya) speaker with natural, fluent pronunciation, vowel sounds, and word stress. Conversational, steady, clear pace, brief pauses at punctuation.',
+};
 
 const PHRASES = {
   'next-question': {
@@ -68,7 +83,7 @@ function isPhraseId(raw: string): raw is PhraseId {
 
 function buildCacheKey(model: string, voice: string, lang: string, spokenText: string): string {
   return createHash('sha256')
-    .update(`${model}|${voice}|${lang}|${spokenText}`)
+    .update(`${PROMPT_VERSION}|${model}|${voice}|${lang}|${spokenText}`)
     .digest('hex');
 }
 
@@ -87,14 +102,47 @@ async function readCachedWav(cacheKey: string): Promise<Buffer | null> {
   }
 }
 
+// Cache key used before the narrator prompt existed. Clips made with it are still good,
+// so we reuse them instead of generating the same question again.
+function buildLegacyCacheKey(model: string, voice: string, lang: string, spokenText: string): string {
+  return createHash('sha256').update(`${model}|${voice}|${lang}|${spokenText}`).digest('hex');
+}
+
+async function listCachedWavKeys(): Promise<Set<string>> {
+  try {
+    const files = await fs.readdir(CACHE_DIR);
+    return new Set(files.filter((f) => f.endsWith('.wav')).map((f) => f.slice(0, -4)));
+  } catch {
+    return new Set();
+  }
+}
+
 async function readAnyCachedWav(
   voice: string,
   lang: string,
   spokenText: string,
+  force = false,
 ): Promise<Buffer | null> {
+  const existing = await listCachedWavKeys();
+  // 1. Clip made with the current prompt and the requested voice.
   for (const model of TTS_MODELS) {
-    const cached = await readCachedWav(buildCacheKey(model, voice, lang, spokenText));
-    if (cached) return cached;
+    const key = buildCacheKey(model, voice, lang, spokenText);
+    if (existing.has(key)) {
+      const cached = await readCachedWav(key);
+      if (cached) return cached;
+    }
+  }
+  if (force) return null;
+  // 2. Clip made before the narrator prompt existed with the same voice.
+  const voicesToTry = [voice, ...ALLOWED_VOICES.filter((v) => v !== voice)];
+  for (const v of voicesToTry) {
+    for (const model of TTS_MODELS) {
+      const key = buildLegacyCacheKey(model, v, lang, spokenText);
+      if (existing.has(key)) {
+        const cached = await readCachedWav(key);
+        if (cached) return cached;
+      }
+    }
   }
   return null;
 }
@@ -148,10 +196,23 @@ class QuotaError extends Error {}
 async function generateSpeech(
   spokenText: string,
   voice: AllowedVoice,
+  lang: AppLanguage,
   keys: string[],
 ): Promise<{ buffer: Buffer; model: string }> {
+  const style = NARRATOR_STYLE[lang];
   let lastError: unknown = null;
   for (const model of TTS_MODELS) {
+    const usesStyleMetadata = STYLE_METADATA_MODELS.includes(model);
+    // 3.8 models: text is only the transcript, style goes in speechMetadata.
+    // Older models: style is embedded in the prompt text.
+    const contents = usesStyleMetadata
+      ? [
+          {
+            role: 'user',
+            parts: [{ text: spokenText, speechMetadata: { style } }],
+          },
+        ]
+      : `${style}\n\n${spokenText}`;
     for (const apiKey of keys) {
       try {
         const ai = new GoogleGenAI({
@@ -162,7 +223,7 @@ async function generateSpeech(
 
         const response = await ai.models.generateContent({
           model,
-          contents: spokenText,
+          contents,
           config: {
             responseModalities: ['AUDIO'],
             speechConfig: {
@@ -198,16 +259,16 @@ async function generateSpeech(
 
 async function generateAndCacheSpeech(
   voice: AllowedVoice,
-  lang: string,
+  lang: AppLanguage,
   spokenText: string,
   keys: string[],
 ): Promise<Buffer> {
-  const flightKey = `${voice}|${lang}|${spokenText}`;
+  const flightKey = `${PROMPT_VERSION}|${voice}|${lang}|${spokenText}`;
   const existingPromise = inFlight.get(flightKey);
   if (existingPromise) return (await existingPromise).buffer;
 
   const task = (async () => {
-    const { buffer, model } = await generateSpeech(spokenText, voice, keys);
+    const { buffer, model } = await generateSpeech(spokenText, voice, lang, keys);
     await writeCachedWav(buildCacheKey(model, voice, lang, spokenText), buffer);
     return { buffer, model };
   })();
@@ -249,8 +310,8 @@ export async function GET(req: NextRequest) {
 
   const questionId = (searchParams.get('questionId') ?? '').trim();
   const phraseParam = (searchParams.get('phrase') ?? '').trim();
-  const rawVoice = (searchParams.get('voice') ?? 'Kore').trim();
-  const voice: AllowedVoice = isAllowedVoice(rawVoice) ? rawVoice : 'Kore';
+  const rawVoice = (searchParams.get('voice') ?? DEFAULT_VOICE).trim();
+  const voice: AllowedVoice = isAllowedVoice(rawVoice) ? rawVoice : DEFAULT_VOICE;
   const lang = normalizeLang((searchParams.get('lang') ?? 'en').trim());
   const withNextPhrase = searchParams.get('prefix') === 'next';
 
@@ -273,8 +334,10 @@ export async function GET(req: NextRequest) {
     spokenText = `${prefix}${localized.question}`.trim();
   }
 
+  const force = searchParams.get('force') === '1';
+
   // 1. Check persistent server-side disk cache first (zero API credits!)
-  const cached = await readAnyCachedWav(voice, lang, spokenText);
+  const cached = await readAnyCachedWav(voice, lang, spokenText, force);
   if (cached) {
     return wavResponse(cached, 'HIT');
   }
